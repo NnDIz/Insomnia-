@@ -49,3 +49,23 @@ button {
   -webkit-user-select: none;
   user-select: none;
 }
+
+
+/* iOS Safari: movement controls must never start text selection or native touch gestures. */
+.touch-controls,
+.touch-controls button,
+.touch-controls button * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+  touch-action: none !important;
+}
+.touch-controls button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.touch-controls ::selection {
+  color: inherit;
+  background: transparent;
+}
