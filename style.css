@@ -34,3 +34,18 @@ button * ,
 button {
   -webkit-user-drag: none;
 }
+
+/* Movement arrows are vector icons, never selectable text glyphs. */
+.touch-controls .direction-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
