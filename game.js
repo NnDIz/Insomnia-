@@ -61,7 +61,9 @@ window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","Ar
 window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("blur",()=>keys.clear());
 canvas.addEventListener("pointerdown",e=>{if(state.mode!=="playing")return;const r=canvas.getBoundingClientRect();state.mouse.x=e.clientX-r.left;state.mouse.y=e.clientY-r.top;state.mouse.active=true;});
 canvas.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&state.mode==="playing"){const r=canvas.getBoundingClientRect();state.mouse.x=e.clientX-r.left;state.mouse.y=e.clientY-r.top;state.mouse.active=true;}});
-ui.touch.querySelectorAll("[data-key]").forEach(b=>{const code=b.dataset.key;const down=e=>{e.preventDefault();keys.add(code);};const up=e=>{e.preventDefault();keys.delete(code);};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);});
+// Suppress Safari's native text-selection/callout gestures inside the touch controls.
+["selectstart","contextmenu","dragstart"].forEach(type=>ui.touch.addEventListener(type,e=>e.preventDefault()));
+ui.touch.querySelectorAll("[data-key]").forEach(b=>{const code=b.dataset.key;const down=e=>{e.preventDefault();if(b.setPointerCapture&&e.pointerId!==undefined){try{b.setPointerCapture(e.pointerId);}catch(_){}}keys.add(code);};const up=e=>{e.preventDefault();keys.delete(code);};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);b.addEventListener("pointerleave",up);});
 ui.touch.querySelector('[data-action="inspect"]').addEventListener("pointerdown",e=>{e.preventDefault();interact();});
 ui.touch.querySelector('[data-action="jump"]').addEventListener("pointerdown",e=>{e.preventDefault();jump();});
 ui.startBtn.addEventListener("click",start);ui.pauseBtn.addEventListener("click",pause);ui.resume.addEventListener("click",resume);ui.restart.addEventListener("click",start);window.addEventListener("resize",resize);
