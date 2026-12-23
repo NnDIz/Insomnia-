@@ -69,3 +69,17 @@ button {
   color: inherit;
   background: transparent;
 }
+
+
+/* Touch controls: suppress Safari's persistent blue focus ring after tapping. */
+.touch-controls button,
+.touch-controls button:focus,
+.touch-controls button:focus-visible,
+.touch-controls button:active {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.touch-controls button:focus:not(:focus-visible) {
+  outline: none !important;
+}
