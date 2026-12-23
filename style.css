@@ -21,3 +21,16 @@ button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #
 .move-controls,.action-controls{display:flex;gap:8px}.touch-controls button{pointer-events:auto;min-width:52px;min-height:50px;padding:9px;background:rgba(17,21,31,.82);border:1px solid #687083;color:#fff;font-size:11px;touch-action:none}
 @media(pointer:coarse){.touch-controls{display:flex}.hint{bottom:76px;font-size:9px}.hud{padding:10px 12px}.room-readout{font-size:10px}.seed{display:none}}
 @media(max-width:600px){.brand{font-size:10px}.brand span{font-size:8px}.room-readout{max-width:42%;line-height:1.35}.controls-note{grid-template-columns:1fr}.controls-note b{grid-column:auto}.panel{padding:25px}.hud{gap:7px}}
+
+/* Prevent mobile browsers from selecting button glyphs while holding movement controls. */
+button,
+button * ,
+.touch-controls,
+.touch-controls * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+button {
+  -webkit-user-drag: none;
+}
