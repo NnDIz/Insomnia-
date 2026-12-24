@@ -3,8 +3,8 @@
   "use strict";
   const heightAt = (s, cx) => s.lowerY - (s.lowerY - s.upperY) * Math.max(0, Math.min(1, (cx - s.x) / s.w));
   // приземление на ступени сверху; пешком по полу сюда не попасть
-  const land = (stairs, oldCx, cx, oldFeet, feet) => stairs.find(s =>
-    cx > s.x + 8 && cx < s.x + s.w && oldFeet <= heightAt(s, oldCx) + 1 && oldFeet <= s.lowerY && feet >= heightAt(s, cx) && oldFeet > s.upperY) || null;
+  const land = (stairs, oldCx, cx, oldFeet, feet, jumping = false) => jumping ? stairs.find(s =>
+    cx > s.x + 8 && cx < s.x + s.w && oldFeet <= heightAt(s, oldCx) + 1 && oldFeet <= s.lowerY && feet >= heightAt(s, cx) && oldFeet > s.upperY) || null : null;
   const below = (stairs, cx, floorY) => stairs.find(s => s.upperY === floorY && cx >= s.x && cx <= s.x + s.w) || null;
   // шаг по лестнице; exit — этаж, на который сошли
   function walk(s, cx) {
