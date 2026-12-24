@@ -51,9 +51,10 @@
       floors.push({ id:level, y, ceiling:y-HEIGHT, segments:[{x:0,w:WIDTH}] });
       const weights = kinds.map(() => 2 + rng.next() * 1.5);
       const sum = weights.reduce((a,b)=>a+b,0);
+      const base = Math.floor(WIDTH / kinds.length), extra = WIDTH - base * kinds.length;
       let x = 0;
       kinds.forEach((kind,i) => {
-        const w = i === kinds.length-1 ? WIDTH-x : Math.round(WIDTH*weights[i]/sum);
+        const w = i === kinds.length-1 ? WIDTH-x : base + Math.round(extra*weights[i]/sum);
         const id = rooms.length;
         rooms.push({ id, floor:level, name:TYPES[kind][0], kind, x, w, y, ceiling:y-HEIGHT,
           window:rng.next()>.35, light:rng.next()>.55, objects:[], furniture:[], checked:false });
