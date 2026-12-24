@@ -16,12 +16,67 @@ function resume(){Sound.start();state.mode="playing";ui.pause.classList.add("hid
 function sy(y){return y-state.cameraY;}
 function background(){const g=ctx.createLinearGradient(0,0,0,state.h);g.addColorStop(0,"#090c14");g.addColorStop(.58,"#171b27");g.addColorStop(1,"#080a10");ctx.fillStyle=g;ctx.fillRect(0,0,state.w,state.h);ctx.save();ctx.translate(-state.cameraX*.12,0);for(let i=0;i<20;i++){const x=i*190-40,y=state.h*.48+(i%3)*30;ctx.fillStyle="#0c1019";ctx.fillRect(x,y,80,170);ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x+40,y-65);ctx.lineTo(x+95,y);ctx.fill();}ctx.restore();}
 function furniture(r,x,y){Sprites.furniture(ctx,r.kind,x,y);}
-function drawRoom(r){const x=r.x-state.cameraX,y=sy(r.y),top=sy(r.ceiling);if(x+r.w<0||x>state.w||top>state.h||y<0)return;const shades=["#242735","#292832","#252c32","#302a2a"];ctx.fillStyle=shades[r.id%4];ctx.fillRect(x,top,r.w,y-top);ctx.fillStyle="#34313a";ctx.fillRect(x,top,r.w,10);ctx.fillStyle="#151820";ctx.fillRect(x,top+10,r.w,7);for(let px=x+25;px<x+r.w;px+=54){ctx.strokeStyle="rgba(170,170,180,.055)";ctx.beginPath();ctx.moveTo(px,top+18);ctx.lineTo(px,y-8);ctx.stroke();}
- if(r.window){const wx=x+r.w*.68;ctx.fillStyle="#111a29";ctx.fillRect(wx,top+35,72,86);ctx.strokeStyle="#596477";ctx.lineWidth=4;ctx.strokeRect(wx,top+35,72,86);ctx.beginPath();ctx.moveTo(wx+36,top+36);ctx.lineTo(wx+36,top+119);ctx.moveTo(wx+2,top+78);ctx.lineTo(wx+70,top+78);ctx.stroke();}
+function drawRoom(r){
+ const x=r.x-state.cameraX,y=sy(r.y),top=sy(r.ceiling);
+ if(x+r.w<0||x>state.w||top>state.h||y<0)return;
+ const wall=["#252936","#2b2830","#252d32","#30292a"][r.id%4];
+ ctx.fillStyle=wall;ctx.fillRect(x,top,r.w,y-top);
+ // Pixel wall panels, seams and age marks.
+ ctx.fillStyle="rgba(8,10,16,.24)";ctx.fillRect(x,top,r.w,5);
+ for(let px=Math.floor(x/24)*24;px<x+r.w;px+=24){
+  ctx.fillStyle="rgba(174,165,150,.035)";ctx.fillRect(px,top+12,2,y-top-22);
+  if(((Math.floor(px/24)+r.id*3)%7)===0){ctx.fillStyle="rgba(5,7,12,.24)";ctx.fillRect(px+5,top+43,8,2);ctx.fillRect(px+8,top+45,2,7);}
+ }
+ ctx.fillStyle="#171923";ctx.fillRect(x,top+10,r.w,4);
+ ctx.fillStyle="#39343a";ctx.fillRect(x,top+14,r.w,3);
+ // Window with a cold night outside, chunky frame and reflected moonlight.
+ if(r.window){
+  const wx=Math.round(x+r.w*.68),wy=Math.round(top+35);
+  ctx.fillStyle="#101a2b";ctx.fillRect(wx,wy,72,86);
+  ctx.fillStyle="#1d2b42";ctx.fillRect(wx+5,wy+5,62,76);
+  ctx.fillStyle="#33435c";ctx.fillRect(wx+8,wy+8,4,4);ctx.fillRect(wx+52,wy+15,3,3);
+  ctx.fillStyle="#68758a";ctx.fillRect(wx-4,wy-4,80,5);ctx.fillRect(wx-4,wy+82,80,5);
+  ctx.fillRect(wx-4,wy,5,82);ctx.fillRect(wx+71,wy,5,82);
+  ctx.fillStyle="#596477";ctx.fillRect(wx+34,wy+3,4,78);ctx.fillRect(wx+4,wy+40,68,4);
+  ctx.fillStyle="rgba(174,195,225,.16)";ctx.fillRect(wx+8,wy+8,3,27);
+ }
+ // Pixel skirting and floorboard seams.
+ ctx.fillStyle="#181a22";ctx.fillRect(x,y-8,r.w,8);
+ ctx.fillStyle="#655247";ctx.fillRect(x,y-5,r.w,3);
+ for(let px=Math.floor(x/64)*64;px<x+r.w;px+=64){ctx.fillStyle="rgba(15,12,12,.32)";ctx.fillRect(px,y-4,2,4);}
  for(const i of r.furniture)furniture(i,i.x-state.cameraX,y);
- for(const o of r.objects){const ox=o.x-state.cameraX;if(ox<x-20||ox>x+r.w+20)continue;ctx.fillStyle=o.type==="switch"?"#737c8c":o.type==="drawer"?"#493b35":"#d0c8ac";ctx.fillRect(ox-9,y-37,18,29);ctx.strokeStyle="#827064";ctx.strokeRect(ox-9,y-37,18,29);if(o.used){ctx.fillStyle="#b9bdc8";ctx.font="10px monospace";ctx.fillText("✓",ox-3,y-43);}}
- ctx.fillStyle="rgba(7,9,14,.62)";ctx.fillRect(x+12,top+12,Math.min(170,r.w-24),22);ctx.fillStyle="#b9bdc8";ctx.font="10px ui-monospace";ctx.fillText(r.name.toUpperCase(),x+21,top+27);
- if(r.light){const lx=x+65,ly=top+26;ctx.save();ctx.globalCompositeOperation="screen";const glow=ctx.createRadialGradient(lx,ly,4,lx,ly,125);glow.addColorStop(0,"rgba(255,215,145,.22)");glow.addColorStop(1,"rgba(255,190,100,0)");ctx.fillStyle=glow;ctx.fillRect(lx-125,ly-125,250,250);ctx.restore();}
+ // Objects are drawn as little pixel props, not generic flat rectangles.
+ for(const o of r.objects){
+  const ox=Math.round(o.x-state.cameraX);if(ox<x-20||ox>x+r.w+20)continue;
+  if(o.type==="switch"){
+   ctx.fillStyle="#171923";ctx.fillRect(ox-7,y-56,14,22);
+   ctx.fillStyle="#a5a2a0";ctx.fillRect(ox-5,y-54,10,18);
+   ctx.fillStyle=r.light?"#e9c77d":"#454957";ctx.fillRect(ox-2,y-50,4,9);
+   ctx.fillStyle="#d8c7a2";ctx.fillRect(ox-1,y-57,2,2);
+  }else if(o.type==="drawer"){
+   ctx.fillStyle="#30231f";ctx.fillRect(ox-12,y-39,24,30);
+   ctx.fillStyle="#80563d";ctx.fillRect(ox-10,y-37,20,25);
+   ctx.fillStyle="#b18a62";ctx.fillRect(ox-8,y-34,16,2);ctx.fillRect(ox-8,y-23,16,2);
+   ctx.fillStyle="#d2b17b";ctx.fillRect(ox-2,y-30,4,3);
+   if(o.used){ctx.fillStyle="#14151b";ctx.fillRect(ox-10,y-11,20,3);}
+  }else{
+   ctx.fillStyle="#c6bda8";ctx.fillRect(ox-9,y-38,18,27);
+   ctx.fillStyle="#746b62";ctx.fillRect(ox-6,y-34,12,2);
+   ctx.fillStyle="#b49a77";ctx.fillRect(ox-6,y-26,3,2);
+  }
+  if(o.used){ctx.fillStyle="#e5d7b8";ctx.fillRect(ox+11,y-42,3,3);}
+ }
+ // Room plaque.
+ ctx.fillStyle="rgba(7,9,14,.82)";ctx.fillRect(x+12,top+12,Math.min(170,r.w-24),24);
+ ctx.fillStyle="#8b7967";ctx.fillRect(x+12,top+12,2,24);
+ ctx.fillStyle="#d2c2a8";ctx.font="bold 10px ui-monospace";ctx.fillText(r.name.toUpperCase(),x+21,top+28);
+ if(r.light){
+  const lx=x+65,ly=top+26;
+  ctx.save();ctx.globalCompositeOperation="screen";
+  const glow=ctx.createRadialGradient(lx,ly,4,lx,ly,125);
+  glow.addColorStop(0,"rgba(255,215,145,.22)");glow.addColorStop(1,"rgba(255,190,100,0)");
+  ctx.fillStyle=glow;ctx.fillRect(lx-125,ly-125,250,250);ctx.restore();
+ }
 }
 function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){const x=seg.x-state.cameraX;if(x+seg.w<0||x>state.w)continue;ctx.fillStyle="#514b49";ctx.fillRect(x,y,seg.w,12);ctx.fillStyle="#171820";ctx.fillRect(x,y+12,seg.w,9);ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);}}
  for(const s of state.stairs){const x=s.x-state.cameraX,lo=sy(s.lowerY),hi=sy(s.upperY);if(x+s.w<0||x>state.w)continue;ctx.strokeStyle="#766354";ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<12;i++){const px=x+s.w*i/12,py=lo-(lo-hi)*i/12,qy=lo-(lo-hi)*(i+1)/12;ctx.moveTo(px,py);ctx.lineTo(px,qy);ctx.lineTo(px+s.w/12,qy);}ctx.stroke();}
@@ -38,7 +93,7 @@ function onStair(dt){const t=Stairs.walk(player.stair,player.x+player.w/2+player
 function nearestInteractable(){const cx=player.x+player.w/2,py=player.y+player.h;let best=null,dist=Infinity;for(const r of state.rooms){if(Math.abs(r.y-py)>35)continue;for(const o of r.objects){const d=Math.abs(o.x-cx);if(d<dist){best={kind:"object",ref:o,room:r,distance:d};dist=d;}}}return best&&dist<62?best:null;}
 function update(dt){if(state.mode!=="playing")return;state.time+=dt;const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");player.vx=((right?1:0)-(left?1:0))*player.speed;const oldX=player.x,oldFeet=player.y+player.h;player.x=clamp(player.x+player.vx*dt,0,state.worldW-player.w);if(player.vx)player.face=Math.sign(player.vx);if(player.stair){player.x=oldX;onStair(dt);}else{for(const d of state.doors){if(d.open||d.floor!==floorFor(oldFeet).id)continue;const was=oldX+player.w/2<d.x;if(was!==(player.x+player.w/2<d.x)||Math.abs(player.x+player.w/2-d.x)<14)player.x=d.x+(was?-14:14)-player.w/2;}player.vy+=1450*dt;const nextY=player.y+player.vy*dt,newFeet=nextY+player.h;const mount=player.jumping&&player.vy>0?Stairs.land(state.stairs,oldX+player.w/2,player.x+player.w/2,oldFeet,newFeet,true):null;const surface=player.vy>=0?surfaceAt(player.x+player.w*.5,oldFeet,newFeet):null;if(mount){player.stair=mount;player.y=Stairs.heightAt(mount,player.x+player.w/2)-player.h;player.vy=0;player.ground=true;player.jumping=false;Sound.play("ladder");toast("Ты зацепился за лестницу. Иди вперёд, чтобы подняться.");}else if(surface){player.y=surface.y-player.h;player.vy=0;player.ground=true;player.jumping=false;}else{player.y=nextY;player.ground=false;}} const tx=clamp(player.x+player.w/2-state.w*.4,0,Math.max(0,state.worldW-state.w));state.cameraX+=(tx-state.cameraX)*Math.min(1,dt*5);const targetY=player.y+player.h/2-state.h*.55;state.cameraY+=(targetY-state.cameraY)*Math.min(1,dt*4);const r=roomAt();if(r)ui.room.textContent=state.houseName+" · ЭТАЖ "+(r.floor+1)+" · "+(state.night.sanity<40&&Math.sin(state.time*1.7)>.4?state.rooms[(r.id+3)%state.rooms.length].name:r.name);const n=state.night;if(r){for(const t of Night.update(n,dt,r.id,r.light)){toast(t);Sound.play("anomaly");}}const left_=Math.ceil(n.duration-n.time);$("stats").textContent=Math.floor(left_/60)+":"+String(left_%60).padStart(2,"0")+" · рассудок "+Math.ceil(n.sanity);if(n.result){state.mode="ended";keys.clear();$("endTitle").textContent=n.result==="won"?"Ты дожил до утра":"Рассудок не выдержал";$("endText").textContent="Устранено аномалий: "+n.resolved+" · seed "+state.seed;$("endScreen").classList.remove("hidden");}haunt(dt,r);state.near=nearestInteractable();const descent=stairBelow();ui.stairButton.classList.toggle("hidden",!descent||!!player.stair);const touch=matchMedia("(pointer:coarse)").matches;ui.hint.textContent=player.stair?"A / D — двигаться по лестнице":(touch?(state.near?"ДЕЙСТВИЕ — "+state.near.ref.label:"ПРЫЖОК У ЛЕСТНИЦЫ — ПОДЪЁМ"):(state.near?"E — "+state.near.ref.label:"A / D — идти · Space — прыжок к лестнице · E — действие"));}
 function haunt(dt,r){if(state.mode!=="playing")return;const n=state.night,cx=player.x+player.w/2,pan=x=>clamp((x-cx)/600,-1,1);if(player.vx)state.hidden=false;const o=Monsters.update(state.monsters,dt,{x:cx,floor:floorFor(player.y+player.h).id,room:r,moving:!!player.vx||!player.ground,hidden:state.hidden,tension:n.tension,doors:state.doors,width:state.worldW}),a=state.monsters.active;n.sanity=Math.max(0,n.sanity-o.drain*dt-o.hit);if(o.hit)Sound.play("hit");for(const t of o.events){toast(t);if(a)Sound.play(a.kind,pan(a.x));}if(player.vx&&player.ground&&(state.stepT-=dt)<0){state.stepT=.33;Sound.play("step");}if((state.creakT-=dt)<0){state.creakT=7+Math.random()*(n.sanity<40?5:16);if(n.sanity<45){Sound.play("heartbeat");Sound.play("whisper",Math.random()*2-1);}else{Sound.play(Math.random()<.35?"creak2":"creak",Math.random()*2-1);}}}
-function drawMonster(){const a=state.monsters&&state.monsters.active;if(!a)return;const x=a.x-state.cameraX,y=sy(state.floors[a.floor].y),t=state.time;if(a.kind==="watcher")Sprites.watcher(ctx,x,y);else if(a.kind==="crawler")Sprites.crawler(ctx,x,y,player.x>a.x?1:-1,Math.floor(t*8)%2);else{const j=Math.sin(t*3)>.8?Math.sin(t*50)*3:0;ctx.fillStyle="#493b35";ctx.fillRect(x-9+j,y-37,18,29);ctx.strokeStyle="#827064";ctx.lineWidth=1;ctx.strokeRect(x-9+j,y-37,18,29);}}
+function drawMonster(){const a=state.monsters&&state.monsters.active;if(!a)return;const x=a.x-state.cameraX,y=sy(state.floors[a.floor].y),t=state.time;if(a.kind==="watcher")Sprites.watcher(ctx,x,y);else if(a.kind==="crawler")Sprites.crawler(ctx,x,y,player.x>a.x?1:-1,Math.floor(t*8)%2);else{const j=Math.sin(t*3)>.8?Math.sin(t*50)*3:0;Sprites.mimic(ctx,x+j,y);}}
 function hide(){const cx=player.x+player.w/2,level=floorFor(player.y+player.h).id;const spot=state.rooms.filter(r=>r.floor===level).flatMap(r=>r.furniture).find(i=>(i.kind==="bed"||i.kind==="shelf")&&Math.abs(i.x-cx)<i.w/2);if(!spot)return false;state.hidden=!state.hidden;toast(state.hidden?"Ты затаился.":"Ты выбрался из укрытия.");return true;}
 function interact(){if(state.mode!=="playing")return;Sound.play("interact");const dx=player.x+player.w/2,door=state.doors.find(d=>d.floor===floorFor(player.y+player.h).id&&Math.abs(d.x-dx)<40);if(door){door.open=!door.open;Sound.play("door");toast(door.open?"Дверь со скрипом открылась.":"Дверь закрыта.");return;}const t=nearestInteractable();if(!t&&hide())return;if(!t){const r=roomAt();if(r&&!r.checked){r.checked=true;toast("Ты осмотрел комнату «"+r.name+"». На полу видны свежие царапины.");}else toast("Здесь больше ничего интересного.");return;}const o=t.ref,r=t.room;if(Night.resolve(state.night,r.id,o.type)){toast("Стало тихо.");return;}if(o.type==="switch"){r.light=!r.light;o.used=!o.used;toast(r.light?"Старая лампа вспыхнула жёлтым светом.":"Лампа погасла.");}else if(o.type==="drawer"){if(!o.used){o.used=true;toast("В ящике лежит старый снимок. На обороте выцарапано: «12».");}else toast("Ящик пуст.");}else{o.used=true;r.checked=true;toast("Записка: «Не открывай дверь, если за ней кто-то дышит»");}}
 function jump(){if(state.mode==="playing"&&player.ground&&!player.stair){player.vy=player.jump;player.ground=false;player.jumping=true;Sound.play("jump");}}
