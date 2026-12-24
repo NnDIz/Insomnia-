@@ -99,7 +99,20 @@ function drawRoom(r){
   ctx.fillStyle=glow;ctx.fillRect(lx-125,ly-125,250,250);ctx.restore();
  }
 }
-function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){const x=seg.x-state.cameraX;if(x+seg.w<0||x>state.w)continue;ctx.fillStyle="#514b49";ctx.fillRect(x,y,seg.w,12);ctx.fillStyle="#171820";ctx.fillRect(x,y+12,seg.w,9);ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);}}
+function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){
+ const x=Math.round(seg.x-state.cameraX);if(x+seg.w<0||x>state.w)continue;
+ ctx.fillStyle="#211d20";ctx.fillRect(x,y,seg.w,21);
+ ctx.fillStyle="#765a45";ctx.fillRect(x,y,seg.w,5);
+ ctx.fillStyle="#a17c5c";ctx.fillRect(x,y,seg.w,2);
+ for(let px=Math.floor(x/48)*48;px<x+seg.w;px+=48){
+  ctx.fillStyle="#594335";ctx.fillRect(px,y+5,2,7);
+  ctx.fillStyle="#8c694d";ctx.fillRect(px+3,y+6,40,2);
+  ctx.fillStyle="#30272a";ctx.fillRect(px+3,y+13,42,2);
+  ctx.fillStyle="#b18c68";ctx.fillRect(px+7,y+3,2,2);ctx.fillRect(px+37,y+3,2,2);
+ }
+ ctx.fillStyle="#171820";ctx.fillRect(x,y+21,seg.w,5);
+ ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);
+}}
  for(const s of state.stairs){
  const x=Math.round(s.x-state.cameraX),lo=Math.round(sy(s.lowerY)),hi=Math.round(sy(s.upperY));
  if(x+s.w<0||x>state.w)continue;
