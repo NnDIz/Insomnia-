@@ -37,10 +37,10 @@
 
   // Порядок комнат — авторский. Seed меняет декор, окна и детали, но не план дома.
   const LAYOUTS = [
-    { name:"СТАРЫЙ ОСОБНЯК", floors:[["entry","sofa","kitchen","table"],["hall","bath","bed","desk"],["toy","pantry","washer","shelf"]], stairs:[1,2] },
-    { name:"ДОХОДНЫЙ ДОМ", floors:[["entry","hall","kitchen"],["sofa","bath","desk","table"],["bed","toy","pantry","washer"]], stairs:[1,2] },
-    { name:"ЗАГОРОДНЫЙ ДОМ", floors:[["entry","kitchen","table","bath"],["sofa","hall","washer"],["bed","toy","desk","pantry"]], stairs:[1,2] },
-    { name:"ПЕРЕКОШЕННЫЙ ДОМ", floors:[["entry","sofa","bath"],["kitchen","hall","bed"],["desk","toy","pantry","washer"]], stairs:[1,2] }
+    { name:"СТАРЫЙ ОСОБНЯК", floors:[["entry","sofa","kitchen","table"],["hall","bath","bed","desk"],["toy","pantry","washer","shelf"],["hall","sofa","bed"]], stairs:[1,2,0] },
+    { name:"ДОХОДНЫЙ ДОМ", floors:[["entry","hall","kitchen"],["sofa","bath","desk","table"],["bed","toy","pantry","washer"],["hall","kitchen","sofa"]], stairs:[1,2,0] },
+    { name:"ЗАГОРОДНЫЙ ДОМ", floors:[["entry","kitchen","table","bath"],["sofa","hall","washer"],["bed","toy","desk","pantry"],["entry","bed","table"]], stairs:[1,2,0] },
+    { name:"ПЕРЕКОШЕННЫЙ ДОМ", floors:[["entry","sofa","bath"],["kitchen","hall","bed"],["desk","toy","pantry","washer"],["hall","sofa","kitchen"]], stairs:[1,2,0] }
   ];
 
   function buildHouse(seed) {
