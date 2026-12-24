@@ -1,7 +1,7 @@
 /* Пиксельные спрайты: сетка 3×3 px, общая палитра, без файлов изображений. */
 (function (root) {
   "use strict";
-  const PX = 3;
+  const PX = 6;
   const C = { k: "#0b0b10", h: "#4a342c", s: "#d8b49a", d: "#a87f6d", c: "#4f6486", b: "#374764", p: "#2b2c3a",
     w: "#b9bccb", g: "#777b8c", e: "#f1ecd2", r: "#c2413b", W: "#80563d", M: "#5c3c2d", D: "#38251f", F: "#76505c", G: "#553944" };
   const BODY = ["...hhhh...", "..hhhhhh..", "..hhsssh..", "..hsssks..", "..dsssss..", "...dsss...", "....dd....", "..bccccb..",
