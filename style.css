@@ -1,0 +1,87 @@
+:root{color-scheme:dark;font-family:Inter,Segoe UI,Arial,sans-serif;background:#080a10;color:#e8e8ed;font-synthesis:none}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body,#app{width:100%;height:100%;margin:0;overflow:hidden}body{background:#080a10;user-select:none}#app{position:relative;isolation:isolate;touch-action:none}
+canvas{display:block;width:100%;height:100%;background:#10131b;cursor:crosshair}
+.hud{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 22px;background:linear-gradient(180deg,rgba(4,5,9,.9),transparent);pointer-events:none}
+.brand{font-size:12px;font-weight:900;letter-spacing:.2em;white-space:nowrap}.brand span{display:block;margin-top:5px;color:#8e94a5;font-size:9px;letter-spacing:.16em}
+.room-readout{font-size:12px;color:#d9dce6;text-align:center;text-shadow:0 2px 8px #000}.hud-actions{display:flex;align-items:center;gap:12px}.seed{font:10px ui-monospace,monospace;color:#777f91}
+.icon-button{pointer-events:auto;height:38px;padding:0 10px;border:1px solid #6b7180;background:rgba(12,15,23,.72);color:#fff;font-size:12px}
+.overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at center,rgba(7,9,15,.55),rgba(4,5,9,.95));transition:opacity .25s}
+.overlay.hidden{opacity:0;pointer-events:none}.panel{width:min(490px,100%);padding:clamp(24px,5vw,44px);border:1px solid #34394a;background:rgba(12,15,23,.96);box-shadow:0 24px 100px #000;border-radius:4px}
+.panel.compact{width:min(390px,100%)}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.2em;color:#a7aebd}
+h1{margin:17px 0 12px;font-size:clamp(38px,8vw,64px);letter-spacing:-.06em;font-weight:600}h2{font-size:36px;margin:14px 0}
+.panel>p:not(.eyebrow){color:#aeb4c2;line-height:1.65;font-size:14px}
+button{border:1px solid #d5d8e1;background:#e4e6ed;color:#11131a;padding:13px 20px;font-weight:800;letter-spacing:.04em;cursor:pointer;border-radius:2px;touch-action:manipulation}
+button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.primary{width:100%;margin:20px 0 14px}.secondary{width:100%;background:transparent;color:#d9dce6;border-color:#555d6d}
+.controls-note{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:14px 0 18px;padding:14px 0;border-top:1px solid #292e3a;border-bottom:1px solid #292e3a;color:#aeb4c2;font-size:11px}
+.controls-note b{grid-column:1/-1;color:#e5e7ee;font-size:12px}.panel small{display:block;color:#777f90;font-size:10px;line-height:1.55}
+.hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);padding:9px 13px;background:rgba(5,7,12,.76);border:1px solid rgba(180,190,210,.16);color:#aeb5c5;font-size:10px;white-space:nowrap;pointer-events:none}.hint i{color:#626b7e;font-style:normal;padding:0 4px}
+.message{position:absolute;z-index:3;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(500px,90vw);padding:12px 17px;background:rgba(7,9,15,.93);border:1px solid #454b5c;color:#e5e7ee;font-size:12px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.message.show{opacity:1}
+.touch-controls{display:none;position:absolute;z-index:3;left:0;right:0;bottom:12px;padding:0 14px;justify-content:space-between;align-items:end;pointer-events:none}
+.move-controls,.action-controls{display:flex;gap:8px}.touch-controls button{pointer-events:auto;min-width:52px;min-height:50px;padding:9px;background:rgba(17,21,31,.82);border:1px solid #687083;color:#fff;font-size:11px;touch-action:none}
+@media(pointer:coarse){.touch-controls{display:flex}.hint{bottom:76px;font-size:9px}.hud{padding:10px 12px}.room-readout{font-size:10px}.seed{display:none}}
+@media(max-width:600px){.brand{font-size:10px}.brand span{font-size:8px}.room-readout{max-width:42%;line-height:1.35}.controls-note{grid-template-columns:1fr}.controls-note b{grid-column:auto}.panel{padding:25px}.hud{gap:7px}}
+
+/* Prevent mobile browsers from selecting button glyphs while holding movement controls. */
+button,
+button * ,
+.touch-controls,
+.touch-controls * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+button {
+  -webkit-user-drag: none;
+}
+
+/* Movement arrows are vector icons, never selectable text glyphs. */
+.touch-controls .direction-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+
+/* iOS Safari: movement controls must never start text selection or native touch gestures. */
+.touch-controls,
+.touch-controls button,
+.touch-controls button * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none !important;
+  touch-action: none !important;
+}
+.touch-controls button {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.touch-controls ::selection {
+  color: inherit;
+  background: transparent;
+}
+
+
+/* Touch controls: suppress Safari's persistent blue focus ring after tapping. */
+.touch-controls button,
+.touch-controls button:focus,
+.touch-controls button:focus-visible,
+.touch-controls button:active {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.touch-controls button:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+#stats{font:12px ui-monospace,monospace}select{margin-left:8px;padding:6px;background:#11131a;color:#e8e8ed}.overlay{overflow:auto}.panel{margin:auto}

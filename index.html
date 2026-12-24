@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080a10">
+  <meta name="description" content="Бессонница — атмосферный 2D хоррор-прототип с процедурным домом.">
+  <title>Бессонница — первая игровая сцена</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <canvas id="game" aria-label="Игровая сцена — процедурный дом в 2D сбоку"></canvas>
+  <header class="hud">
+    <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · ПРОТОТИП</span></div>
+    <div class="room-readout" id="roomReadout">Дом ещё не исследован</div>
+    <div class="hud-actions"><span id="stats"></span><span class="seed" id="seedReadout"></span><button class="icon-button" id="pauseButton" aria-label="Пауза">ПАУЗА</button></div>
+  </header>
+  <section class="overlay" id="startScreen">
+    <div class="panel">
+      <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 0.3</p>
+      <h1>Дом не спит.</h1>
+      <p>Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.</p>
+      <label>Длительность ночи <select id="duration"><option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="30">30 минут</option></select></label>
+      <button class="primary" id="startButton">Войти в дом</button>
+      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Space — перепрыгнуть препятствие</span><span>Клик / касание — направить фонарь</span><span>W / S — лестницы · E — действие · Esc — пауза</span></div>
+      <small>Исследуй комнаты, открывай двери и проверяй старые выключатели. Треск лампы — к выключателю, шорох — к ящику, от фигуры уйди. Ползущий слышит шаги: замри, закрой дверь или спрячься у кровати или шкафа (E). Темнота и аномалии отнимают рассудок.</small>
+    </div>
+  </section>
+  <section class="overlay hidden" id="pauseScreen">
+    <div class="panel compact"><p class="eyebrow">ПЕРЕДЫШКА</p><h2>Пауза</h2><p>Дом никуда не исчезнет.</p><button class="primary" id="resumeButton">Продолжить</button><button class="secondary" id="restartButton">Начать новую ночь</button></div>
+  </section>
+  <section class="overlay hidden" id="endScreen"><div class="panel compact"><h2 id="endTitle"></h2><p id="endText"></p><button class="primary" id="againButton">В главное меню</button></div></section>
+  <div class="hint" id="hint">A / D — идти · Space — прыжок · клик — фонарь · E — взаимодействие</div>
+  <div class="message" id="message" aria-live="polite"></div>
+  <div class="touch-controls" id="touchControls">
+    <div class="move-controls"><button data-key="ArrowLeft" aria-label="Влево">ВЛЕВО</button><button data-key="ArrowRight" aria-label="Вправо">ВПРАВО</button></div>
+    <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button><button data-action="jump">ПРЫЖОК</button></div>
+  </div>
+</main>
+<script src="src/generator.js"></script>
+<script src="src/night.js"></script>
+<script src="src/monsters.js"></script>
+<script src="src/audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
