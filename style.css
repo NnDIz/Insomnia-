@@ -140,3 +140,5 @@ button {
 .secondary { border-color: #81705e; color: #e6d7bd; }
 .controls-note { color: #c0b7a7; border-color: #45404a; }
 .panel small { color: #a49a8d; }
+
+#stats{white-space:nowrap}
