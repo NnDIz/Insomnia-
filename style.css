@@ -4,7 +4,7 @@ canvas{display:block;width:100%;height:100%;background:#10131b;cursor:crosshair}
 .hud{position:absolute;z-index:2;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 22px;background:linear-gradient(180deg,rgba(4,5,9,.9),transparent);pointer-events:none}
 .brand{font-size:12px;font-weight:900;letter-spacing:.2em;white-space:nowrap}.brand span{display:block;margin-top:5px;color:#8e94a5;font-size:9px;letter-spacing:.16em}
 .room-readout{font-size:12px;color:#d9dce6;text-align:center;text-shadow:0 2px 8px #000}.hud-actions{display:flex;align-items:center;gap:12px}.seed{font:10px ui-monospace,monospace;color:#777f91}
-.icon-button{pointer-events:auto;width:38px;height:38px;padding:0;border:1px solid #6b7180;background:rgba(12,15,23,.72);color:#fff;font-size:16px}
+.icon-button{pointer-events:auto;height:38px;padding:0 10px;border:1px solid #6b7180;background:rgba(12,15,23,.72);color:#fff;font-size:12px}
 .overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at center,rgba(7,9,15,.55),rgba(4,5,9,.95));transition:opacity .25s}
 .overlay.hidden{opacity:0;pointer-events:none}.panel{width:min(490px,100%);padding:clamp(24px,5vw,44px);border:1px solid #34394a;background:rgba(12,15,23,.96);box-shadow:0 24px 100px #000;border-radius:4px}
 .panel.compact{width:min(390px,100%)}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.2em;color:#a7aebd}
@@ -83,3 +83,5 @@ button {
 .touch-controls button:focus:not(:focus-visible) {
   outline: none !important;
 }
+
+#stats{font:12px ui-monospace,monospace}select{margin-left:8px;padding:6px;background:#11131a;color:#e8e8ed}.overlay{overflow:auto}.panel{margin:auto}
