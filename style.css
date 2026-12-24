@@ -132,3 +132,11 @@ button {
 .message {
   font-family: inherit;
 }
+
+/* More legible HD pixel-art contrast on small and large displays. */
+.panel { background: #10131d; border-color: #81705e; }
+.eyebrow, .brand span { color: #c1a982; }
+.primary { background: #d7c19a; border-color: #f0dfbd; color: #17151a; }
+.secondary { border-color: #81705e; color: #e6d7bd; }
+.controls-note { color: #c0b7a7; border-color: #45404a; }
+.panel small { color: #a49a8d; }
