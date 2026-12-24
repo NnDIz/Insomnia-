@@ -23,7 +23,7 @@
       <p>Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.</p>
       <label>Длительность ночи <select id="duration"><option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="30">30 минут</option></select></label>
       <button class="primary" id="startButton">Войти в дом</button>
-      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Space — перепрыгнуть препятствие</span><span>Фонарик всегда направлен по ходу движения</span><span>Прыжок рядом с лестницей — подъём · кнопка «Спуститься» — спуск · E — действие · Esc — пауза</span></div>
+      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Лестницы — входи на нижний край и выходи на верхнем</span><span>Фонарик всегда направлен по ходу движения</span><span>Иди к лестнице, чтобы подняться или спуститься · E — действие · Esc — пауза</span></div>
       <small>Исследуй комнаты, открывай двери и проверяй старые выключатели. Треск лампы — к выключателю, шорох — к ящику, от фигуры уйди. Ползущий слышит шаги: замри, закрой дверь или спрячься у кровати или шкафа (E). Темнота и аномалии отнимают рассудок.</small>
     </div>
   </section>
@@ -31,11 +31,11 @@
     <div class="panel compact"><p class="eyebrow">ПЕРЕДЫШКА</p><h2>Пауза</h2><p>Дом никуда не исчезнет.</p><button class="primary" id="resumeButton">Продолжить</button><button class="secondary" id="restartButton">Начать новую ночь</button></div>
   </section>
   <section class="overlay hidden" id="endScreen"><div class="panel compact"><h2 id="endTitle"></h2><p id="endText"></p><button class="primary" id="againButton">В главное меню</button></div></section>
-  <button class="stair-button hidden" id="stairButton">СПУСТИТЬСЯ</button><div class="hint" id="hint">A / D — идти · Space — прыжок · клик — фонарь · E — взаимодействие</div>
+  <div class="hint" id="hint">A / D — идти · клик — фонарь · E — взаимодействие</div>
   <div class="message" id="message" aria-live="polite"></div>
   <div class="touch-controls" id="touchControls">
     <div class="move-controls"><button data-key="ArrowLeft" aria-label="Влево">ВЛЕВО</button><button data-key="ArrowRight" aria-label="Вправо">ВПРАВО</button></div>
-    <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button><button data-action="jump">ПРЫЖОК</button></div>
+    <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button></div>
   </div>
 </main>
 <script src="src/generator.js"></script>
