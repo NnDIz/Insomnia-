@@ -85,3 +85,15 @@ button {
 }
 
 #stats{font:12px ui-monospace,monospace}select{margin-left:8px;padding:6px;background:#11131a;color:#e8e8ed}.overlay{overflow:auto}.panel{margin:auto}
+
+/* Атмосферный HUD и контекстная кнопка лестницы */
+.hud{padding:18px 24px;background:linear-gradient(180deg,rgba(3,5,10,.94),rgba(7,9,15,.55) 72%,transparent);border-bottom:1px solid rgba(180,190,210,.08)}
+.brand{color:#e8e4dc;text-shadow:0 0 18px rgba(177,190,220,.2)}.brand span{color:#9ba4b8}
+.room-readout{padding:8px 14px;border:1px solid rgba(166,177,200,.18);background:rgba(8,11,18,.58);border-radius:3px;letter-spacing:.04em}
+#stats{padding:8px 12px;border:1px solid rgba(166,177,200,.18);background:rgba(8,11,18,.72);color:#e4d7bd;border-radius:3px}
+.icon-button{border-color:rgba(180,190,210,.28);background:rgba(13,17,27,.88);border-radius:3px;letter-spacing:.1em}
+.hint{border-color:rgba(180,160,130,.26);background:rgba(8,10,16,.88);color:#d2c8b7;border-radius:3px;letter-spacing:.04em}
+.message{border-color:rgba(190,165,130,.42);background:rgba(9,11,17,.96);box-shadow:0 10px 40px rgba(0,0,0,.4);border-radius:3px}
+.stair-button{position:absolute;z-index:4;left:50%;bottom:58px;transform:translateX(-50%);padding:12px 22px;background:rgba(29,35,46,.96);border:1px solid #b49b77;color:#f0dfc2;box-shadow:0 5px 28px rgba(0,0,0,.55);border-radius:3px;letter-spacing:.12em}
+.stair-button.hidden{display:none}
+@media(pointer:coarse){.stair-button{bottom:132px}.hint{bottom:76px}}

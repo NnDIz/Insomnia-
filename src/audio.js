@@ -17,14 +17,20 @@
     ac.resume();
   }
   const sounds = {
-    step: () => tone(90, .07, .05, "triangle", 0, 50),
+    step: () => { tone(90, .07, .05, "triangle", 0, 50); tone(420, .035, .012, "sine", 0, 180); },
+    jump: () => tone(180, .16, .035, "triangle", 0, 420),
+    ladder: () => { tone(125, .22, .055, "triangle", 0, 85); tone(310, .28, .025, "sawtooth", 0, 170); },
+    interact: () => { tone(520, .07, .025, "triangle", 0, 280); tone(180, .12, .018, "sine", 0, 110); },
+    creak2: pan => { tone(410, .7, .025, "sawtooth", pan, 120); tone(95, .9, .04, "triangle", pan, 55); },
+    whisper: pan => { tone(900, .32, .012, "sine", pan, 520); tone(640, .48, .009, "sine", pan, 300); },
+    heartbeat: () => { tone(58, .12, .09, "sine", 0, 38); setTimeout(() => tone(52, .13, .07, "sine", 0, 34), 170); },
     door: () => tone(180, .5, .06, "sawtooth", 0, 70),
     creak: pan => tone(260, .8, .025, "sawtooth", pan, 190),
-    anomaly: pan => tone(700, 1.2, .03, "sine", pan, 660),
+    anomaly: pan => { tone(700, 1.2, .03, "sine", pan, 660); tone(120, .9, .035, "triangle", pan, 42); },
     watcher: pan => tone(55, 2.5, .15, "sine", pan, 52),
     crawler: pan => tone(1400, .15, .04, "square", pan, 300),
     mimic: pan => tone(330, .6, .05, "triangle", pan, 660),
-    hit: () => tone(400, .9, .2, "sawtooth", 0, 40)
+    hit: () => { tone(400, .9, .2, "sawtooth", 0, 40); tone(65, .5, .15, "square", 0, 30); }
   };
   root.Sound = { start, play: (name, pan = 0) => sounds[name](pan), pause: () => ac && ac.suspend() };
 })(this);
