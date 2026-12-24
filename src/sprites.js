@@ -94,8 +94,8 @@ const MIMIC=[
 "..WMMMMMMMMW....",
 "..WMMWWWWMMW....",
 "..WMMMMMMMMW....",
-"...WWWWWWWW......",
-"...D......D......",
+"...WWWWWWWW.....",
+"...D......D.....",
 "...D......D......"
 ];
 const FURNITURE={
