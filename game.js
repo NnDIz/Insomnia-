@@ -14,7 +14,28 @@ function start(){const fixed=Number(new URLSearchParams(location.search).get("se
 function pause(){if(state.mode==="playing"){Sound.pause();state.mode="paused";ui.pause.classList.remove("hidden");keys.clear();}else if(state.mode==="paused")resume();}
 function resume(){Sound.start();state.mode="playing";ui.pause.classList.add("hidden");}
 function sy(y){return y-state.cameraY;}
-function background(){const g=ctx.createLinearGradient(0,0,0,state.h);g.addColorStop(0,"#090c14");g.addColorStop(.58,"#171b27");g.addColorStop(1,"#080a10");ctx.fillStyle=g;ctx.fillRect(0,0,state.w,state.h);ctx.save();ctx.translate(-state.cameraX*.12,0);for(let i=0;i<20;i++){const x=i*190-40,y=state.h*.48+(i%3)*30;ctx.fillStyle="#0c1019";ctx.fillRect(x,y,80,170);ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x+40,y-65);ctx.lineTo(x+95,y);ctx.fill();}ctx.restore();}
+function background(){
+ ctx.fillStyle="#090d18";ctx.fillRect(0,0,state.w,state.h);
+ // Pixel night sky: block stars, distant roofs and a cold moon.
+ ctx.fillStyle="#c7c4b5";ctx.fillRect(state.w*.78,Math.max(28,state.h*.13),14,14);
+ ctx.fillStyle="#9aa5b7";ctx.fillRect(state.w*.78+4,Math.max(28,state.h*.13)-4,6,6);
+ for(let i=0;i<34;i++){
+  const sx=(i*97+31)%Math.max(1,state.w),syy=(i*53+19)%Math.max(1,Math.floor(state.h*.48));
+  ctx.fillStyle=i%5===0?"#8795ad":"#4d5a70";ctx.fillRect(sx,syy,2,2);
+ }
+ ctx.save();ctx.translate(-Math.floor(state.cameraX*.12/8)*8,0);
+ for(let i=0;i<24;i++){
+  const x=i*190-40,y=state.h*.48+(i%3)*30,h=90+(i*37)%95;
+  ctx.fillStyle="#101725";ctx.fillRect(x,y-h,92,h+190);
+  ctx.fillStyle="#151e2d";ctx.fillRect(x-8,y-h+10,108,8);
+  ctx.fillStyle="#0b111c";ctx.fillRect(x+12,y-h-12,5,12);ctx.fillRect(x+66,y-h-20,5,20);
+  for(let wy=y-h+26;wy<y+60;wy+=28)for(let wx=x+14;wx<x+84;wx+=24){
+   ctx.fillStyle=((i+wx+wy)%4<1)?"#596077":"#222d40";ctx.fillRect(wx,wy,8,11);
+  }
+ }
+ ctx.restore();
+ ctx.fillStyle="#080b12";ctx.fillRect(0,state.h-18,state.w,18);
+}
 function furniture(r,x,y){Sprites.furniture(ctx,r.kind,x,y);}
 function drawRoom(r){
  const x=r.x-state.cameraX,y=sy(r.y),top=sy(r.ceiling);
@@ -79,7 +100,19 @@ function drawRoom(r){
  }
 }
 function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){const x=seg.x-state.cameraX;if(x+seg.w<0||x>state.w)continue;ctx.fillStyle="#514b49";ctx.fillRect(x,y,seg.w,12);ctx.fillStyle="#171820";ctx.fillRect(x,y+12,seg.w,9);ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);}}
- for(const s of state.stairs){const x=s.x-state.cameraX,lo=sy(s.lowerY),hi=sy(s.upperY);if(x+s.w<0||x>state.w)continue;ctx.strokeStyle="#766354";ctx.lineWidth=4;ctx.beginPath();for(let i=0;i<12;i++){const px=x+s.w*i/12,py=lo-(lo-hi)*i/12,qy=lo-(lo-hi)*(i+1)/12;ctx.moveTo(px,py);ctx.lineTo(px,qy);ctx.lineTo(px+s.w/12,qy);}ctx.stroke();}
+ for(const s of state.stairs){
+ const x=Math.round(s.x-state.cameraX),lo=Math.round(sy(s.lowerY)),hi=Math.round(sy(s.upperY));
+ if(x+s.w<0||x>state.w)continue;
+ const steps=12,sw=Math.ceil(s.w/steps),sh=(lo-hi)/steps;
+ for(let i=0;i<steps;i++){
+  const px=x+i*sw,py=Math.round(lo-(i+1)*sh);
+  ctx.fillStyle="#604b3d";ctx.fillRect(px,py,sw,Math.max(3,Math.round(sh)));
+  ctx.fillStyle="#a17d5d";ctx.fillRect(px,py,sw,3);
+  ctx.fillStyle="#302923";ctx.fillRect(px,py+3,sw,2);
+ }
+ ctx.fillStyle="#b18c68";ctx.fillRect(x-4,hi-4,5,lo-hi+8);
+ ctx.fillRect(x+s.w-1,hi-4,5,lo-hi+8);
+}
  for(const f of state.floors){const y=sy(f.y);if(y<-50||y>state.h+50)continue;ctx.fillStyle="#a08a70";ctx.font="10px ui-monospace";ctx.fillText("ЭТАЖ "+(f.id+1),12,y-15);}
 }
 function drawPlayer(){const step=player.vx&&player.ground?Math.floor(state.time*7)%2:player.ground?0:1;Sprites.hero(ctx,player.x-state.cameraX+player.w/2,sy(player.y+player.h),player.face,step);}
@@ -97,7 +130,18 @@ function drawMonster(){const a=state.monsters&&state.monsters.active;if(!a)retur
 function hide(){const cx=player.x+player.w/2,level=floorFor(player.y+player.h).id;const spot=state.rooms.filter(r=>r.floor===level).flatMap(r=>r.furniture).find(i=>(i.kind==="bed"||i.kind==="shelf")&&Math.abs(i.x-cx)<i.w/2);if(!spot)return false;state.hidden=!state.hidden;toast(state.hidden?"Ты затаился.":"Ты выбрался из укрытия.");return true;}
 function interact(){if(state.mode!=="playing")return;Sound.play("interact");const dx=player.x+player.w/2,door=state.doors.find(d=>d.floor===floorFor(player.y+player.h).id&&Math.abs(d.x-dx)<40);if(door){door.open=!door.open;Sound.play("door");toast(door.open?"Дверь со скрипом открылась.":"Дверь закрыта.");return;}const t=nearestInteractable();if(!t&&hide())return;if(!t){const r=roomAt();if(r&&!r.checked){r.checked=true;toast("Ты осмотрел комнату «"+r.name+"». На полу видны свежие царапины.");}else toast("Здесь больше ничего интересного.");return;}const o=t.ref,r=t.room;if(Night.resolve(state.night,r.id,o.type)){toast("Стало тихо.");return;}if(o.type==="switch"){r.light=!r.light;o.used=!o.used;toast(r.light?"Старая лампа вспыхнула жёлтым светом.":"Лампа погасла.");}else if(o.type==="drawer"){if(!o.used){o.used=true;toast("В ящике лежит старый снимок. На обороте выцарапано: «12».");}else toast("Ящик пуст.");}else{o.used=true;r.checked=true;toast("Записка: «Не открывай дверь, если за ней кто-то дышит»");}}
 function jump(){if(state.mode==="playing"&&player.ground&&!player.stair){player.vy=player.jump;player.ground=false;player.jumping=true;Sound.play("jump");}}
-function drawDoors(){for(const d of state.doors){const x=d.x-state.cameraX,y=sy(state.floors[d.floor].y);ctx.fillStyle="#2b1f1b";ctx.fillRect(x-(d.open?3:8),y-112,d.open?6:16,112);ctx.fillStyle="#a08a70";if(!d.open)ctx.fillRect(x+2,y-56,3,6);}}
+function drawDoors(){for(const d of state.doors){
+ const x=Math.round(d.x-state.cameraX),y=Math.round(sy(state.floors[d.floor].y));
+ ctx.fillStyle="#17151a";ctx.fillRect(x-13,y-116,26,116);
+ ctx.fillStyle="#604333";ctx.fillRect(x-10,y-112,20,112);
+ ctx.fillStyle="#8b6548";ctx.fillRect(x-8,y-109,2,105);ctx.fillRect(x+6,y-109,2,105);
+ if(d.open){ctx.fillStyle="#1b2635";ctx.fillRect(x-2,y-110,4,106);}
+ else{
+  ctx.fillStyle="#392820";ctx.fillRect(x-7,y-104,14,96);
+  ctx.fillStyle="#76513a";ctx.fillRect(x-5,y-99,10,37);ctx.fillRect(x-5,y-55,10,39);
+  ctx.fillStyle="#c5a16d";ctx.fillRect(x+4,y-56,3,5);ctx.fillRect(x-12,y-116,24,4);
+ }
+}}
 function drawAnomalies(){if(!state.night)return;const t=state.time;for(const a of state.night.active){const r=state.rooms[a.room],x=r.x+r.w*.4-state.cameraX,y=sy(r.y);if(a.type==="flicker"){if(Math.sin(t*23)+Math.sin(t*7)>.6){ctx.fillStyle="rgba(255,220,160,.13)";ctx.fillRect(r.x-state.cameraX,sy(r.ceiling),r.w,170);}}else if(a.type==="rattle"){const o=r.objects.find(o=>o.type==="drawer");ctx.fillStyle="#8a5a45";ctx.fillRect(o.x-state.cameraX-10+Math.sin(t*40)*3,y-38,20,8);}else{ctx.fillStyle="#020204";ctx.beginPath();ctx.ellipse(x,y-45,13,45,0,0,7);ctx.arc(x,y-98,11,0,7);ctx.fill();ctx.fillStyle="#cfd6e6";ctx.fillRect(x-5,y-100,2,2);ctx.fillRect(x+4,y-100,2,2);}}}
 function draw(){background();for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawLight();drawAnomalies();drawMonster();}}
 function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();displayCtx.setTransform(1,0,0,1,0,0);displayCtx.imageSmoothingEnabled=false;displayCtx.clearRect(0,0,canvas.width,canvas.height);displayCtx.drawImage(renderCanvas,0,0,canvas.width,canvas.height);if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
