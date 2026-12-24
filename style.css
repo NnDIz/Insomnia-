@@ -97,3 +97,38 @@ button {
 .stair-button{position:absolute;z-index:4;left:50%;bottom:58px;transform:translateX(-50%);padding:12px 22px;background:rgba(29,35,46,.96);border:1px solid #b49b77;color:#f0dfc2;box-shadow:0 5px 28px rgba(0,0,0,.55);border-radius:3px;letter-spacing:.12em}
 .stair-button.hidden{display:none}
 @media(pointer:coarse){.stair-button{bottom:132px}.hint{bottom:76px}}
+
+
+/* HD Pixel Art presentation: square UI, monospaced labels and crisp canvas scaling. */
+:root {
+  font-family: "Courier New", "Lucida Console", monospace;
+  font-synthesis: none;
+}
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.panel,
+button,
+.icon-button,
+.room-readout,
+#stats,
+.hint,
+.message,
+.stair-button {
+  border-radius: 0 !important;
+}
+.panel {
+  border: 2px solid #596174;
+  box-shadow: 8px 8px 0 rgba(0,0,0,.55), 0 24px 100px #000;
+}
+button {
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.hud,
+.hint,
+.message {
+  font-family: inherit;
+}
