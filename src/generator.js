@@ -30,16 +30,17 @@
     desk: ["Кабинет", [["desk",130],["shelf",84],["chair",80]]],
     table: ["Столовая", [["table",130],["chair",80],["shelf",84]]],
     shelf: ["Кладовая", [["shelf",84],["chair",80]]],
+    pantry: ["Кладовка", [["shelf",84],["table",130]]],
     washer: ["Прачечная", [["washer",76],["shelf",84],["table",130]]],
     hall: ["Коридор", [["chair",80],["shelf",84]]]
   };
 
   // Порядок комнат — авторский. Seed меняет декор, окна и детали, но не план дома.
   const LAYOUTS = [
-    { name:"СТАРЫЙ ОСОБНЯК", floors:[["entry","sofa","kitchen","table"],["hall","bath","bed","desk"],["toy","shelf","washer"]], stairs:[1,2] },
-    { name:"ДОХОДНЫЙ ДОМ", floors:[["entry","hall","kitchen"],["sofa","bath","desk","table"],["bed","toy","shelf","washer"]], stairs:[1,2] },
-    { name:"ЗАГОРОДНЫЙ ДОМ", floors:[["entry","kitchen","table","bath"],["sofa","hall","washer"],["bed","toy","desk","shelf"]], stairs:[1,2] },
-    { name:"ПЕРЕКОШЕННЫЙ ДОМ", floors:[["entry","sofa","bath"],["kitchen","hall","bed"],["desk","toy","shelf","washer"]], stairs:[1,2] }
+    { name:"СТАРЫЙ ОСОБНЯК", floors:[["entry","sofa","kitchen","table"],["hall","bath","bed","desk"],["toy","pantry","washer","shelf"]], stairs:[1,2] },
+    { name:"ДОХОДНЫЙ ДОМ", floors:[["entry","hall","kitchen"],["sofa","bath","desk","table"],["bed","toy","pantry","washer"]], stairs:[1,2] },
+    { name:"ЗАГОРОДНЫЙ ДОМ", floors:[["entry","kitchen","table","bath"],["sofa","hall","washer"],["bed","toy","desk","pantry"]], stairs:[1,2] },
+    { name:"ПЕРЕКОШЕННЫЙ ДОМ", floors:[["entry","sofa","bath"],["kitchen","hall","bed"],["desk","toy","pantry","washer"]], stairs:[1,2] }
   ];
 
   function buildHouse(seed) {
@@ -81,7 +82,7 @@
         return null;
       };
       const add=(type,label)=>{const x=place(30);if(x!==null)room.objects.push({type,label,x,used:false});};
-      add("switch","Выключатель"); add("drawer","Ящик");
+      add("switch","Выключатель"); add("drawer","Ящик");if(room.kind==="pantry")add("pantry","Запасные лампочки");
       if(rng.next()>.5)add("note","Записка");
       for(const [kind,width] of rng.shuffle(TYPES[room.kind][1]).slice(0,rng.int(1,3))){
         const x=place(width); if(x!==null)room.furniture.push({kind,x,w:width});

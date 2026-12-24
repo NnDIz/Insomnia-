@@ -41,12 +41,18 @@
     else if (n.time >= n.duration) n.result = "won";
     return events;
   }
+  function rewind(n, dt) {
+    if (n.result) return;
+    n.time = Math.max(0, n.time - dt * 2);
+    n.next += dt * 2;
+    n.tension = Math.max(0, n.time / n.duration * .7 + n.active.length * .1);
+  }
   function resolve(n, roomId, object) {
     const i = n.active.findIndex(a => a.room === roomId && ANOMALIES[a.type].fix === object);
     if (i < 0) return false;
     n.active.splice(i, 1); n.resolved++; n.sanity = Math.min(100, n.sanity + 6);
     return true;
   }
-  const api = { createNight, update, resolve, MODES, ANOMALIES };
+  const api = { createNight, update, rewind, resolve, MODES, ANOMALIES };
   if (typeof module !== "undefined") module.exports = api; else root.Night = api;
 })(this);

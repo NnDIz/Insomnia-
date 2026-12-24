@@ -22,6 +22,7 @@
       return out;
     }
     a.age += dt;
+    if (p.hidden) { if (a.age > 4) leave("Шаги затихли."); return out; }
     const same = a.floor === p.floor, dist = Math.abs(a.x - p.x);
     if (a.kind === "watcher") { // смотрит издалека, исчезает при приближении
       if (same && dist < 170) leave("Там никого нет.");
