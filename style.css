@@ -83,3 +83,8 @@ button {
 .touch-controls button:focus:not(:focus-visible) {
   outline: none !important;
 }
+
+
+/* Survival HUD */
+.clock-readout{font:10px ui-monospace,monospace;letter-spacing:.08em;color:#d4c7a6;white-space:nowrap;text-shadow:0 2px 8px #000}
+@media(max-width:760px){.clock-readout{position:absolute;top:58px;left:12px;font-size:9px}.hud{padding-bottom:30px}}
