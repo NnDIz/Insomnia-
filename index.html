@@ -14,26 +14,27 @@
   <header class="hud">
     <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · ПРОТОТИП</span></div>
     <div class="room-readout" id="roomReadout">Дом ещё не исследован</div>
+    <div class="clock-readout" id="clockReadout">ДО РАССВЕТА 05:00 · РАССУДОК 100%</div>
     <div class="hud-actions"><span class="seed" id="seedReadout"></span><button class="icon-button" id="pauseButton" aria-label="Пауза">ПАУЗА</button></div>
   </header>
   <section class="overlay" id="startScreen">
     <div class="panel">
       <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 0.3</p>
       <h1>Дом не спит.</h1>
-      <p>Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.</p>
+      <p>Переживи ночь. Включай свет, следи за лампами, ищи признаки чужого присутствия и не позволяй гостям поймать тебя.</p>
       <button class="primary" id="startButton">Войти в дом</button>
-      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Space — перепрыгнуть препятствие</span><span>Клик / касание — направить фонарь</span><span>E — взаимодействовать · Esc — пауза</span></div>
-      <small>Исследуй комнаты, открывай двери и проверяй старые выключатели. Монстры и сюжетные события — следующий этап.</small>
+      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Лестницы — ходить вверх и вниз без прыжка</span><span>Клик / касание — направить фонарь</span><span>E — включить свет, осмотреться или спрятаться · Esc — пауза</span></div>
+      <small>Исследуй комнаты, открывай двери и проверяй старые выключатели. Гости появляются в доме. Не дай им тебя поймать.</small>
     </div>
   </section>
   <section class="overlay hidden" id="pauseScreen">
     <div class="panel compact"><p class="eyebrow">ПЕРЕДЫШКА</p><h2>Пауза</h2><p>Дом никуда не исчезнет.</p><button class="primary" id="resumeButton">Продолжить</button><button class="secondary" id="restartButton">Начать новую ночь</button></div>
   </section>
-  <div class="hint" id="hint">A / D — идти · Space — прыжок · клик — фонарь · E — взаимодействие</div>
+  <div class="hint" id="hint">A / D — идти · клик — фонарь · E — взаимодействие</div>
   <div class="message" id="message" aria-live="polite"></div>
   <div class="touch-controls" id="touchControls">
     <div class="move-controls"><button data-key="ArrowLeft" aria-label="Влево">ВЛЕВО</button><button data-key="ArrowRight" aria-label="Вправо">ВПРАВО</button></div>
-    <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button><button data-action="jump">ПРЫЖОК</button></div>
+    <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button></div>
   </div>
 </main>
 <script src="game.js"></script>
