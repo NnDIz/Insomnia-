@@ -1,12 +1,12 @@
 (()=>{
 "use strict";
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
+const canvas=document.getElementById("game"),displayCtx=canvas.getContext("2d"),renderCanvas=document.createElement("canvas"),ctx=renderCanvas.getContext("2d"),$=id=>document.getElementById(id);
 const ui={start:$("startScreen"),pause:$("pauseScreen"),startBtn:$("startButton"),pauseBtn:$("pauseButton"),resume:$("resumeButton"),restart:$("restartButton"),room:$("roomReadout"),seed:$("seedReadout"),message:$("message"),hint:$("hint"),touch:$("touchControls"),stairButton:$("stairButton")};
 const state={doors:[],night:null,mode:"menu",w:0,h:0,dpr:1,cameraX:0,cameraY:0,floors:[],rooms:[],stairs:[],worldW:0,houseName:"",seed:0,last:0,toast:0,mouse:{x:0,y:0,active:false},time:0,near:null};
 const player={x:70,y:0,w:25,h:58,vx:0,vy:0,ground:true,face:1,speed:210,jump:-490,stair:null,jumping:false};
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const buildHouse=House.buildHouse;
-function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));ctx.setTransform(state.dpr,0,0,state.dpr,0,0);}
+function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));renderCanvas.width=Math.max(1,Math.ceil(r.width/2));renderCanvas.height=Math.max(1,Math.ceil(r.height/2));ctx.setTransform(renderCanvas.width/r.width,0,0,renderCanvas.height/r.height,0,0);ctx.imageSmoothingEnabled=false;displayCtx.imageSmoothingEnabled=false;}
 function toast(t){ui.message.textContent=t;ui.message.classList.add("show");state.toast=performance.now()+2700;}
 function floorFor(y){let best=state.floors[0];for(const f of state.floors)if(Math.abs(f.y-y)<Math.abs(best.y-y))best=f;return best;}
 function roomAt(x=player.x+player.w/2,y=player.y+player.h){const f=floorFor(y);return state.rooms.find(r=>r.floor===f.id&&x>=r.x&&x<r.x+r.w)||state.rooms.find(r=>r.floor===f.id)||state.rooms[0];}
@@ -45,7 +45,7 @@ function jump(){if(state.mode==="playing"&&player.ground&&!player.stair){player.
 function drawDoors(){for(const d of state.doors){const x=d.x-state.cameraX,y=sy(state.floors[d.floor].y);ctx.fillStyle="#2b1f1b";ctx.fillRect(x-(d.open?3:8),y-112,d.open?6:16,112);ctx.fillStyle="#a08a70";if(!d.open)ctx.fillRect(x+2,y-56,3,6);}}
 function drawAnomalies(){if(!state.night)return;const t=state.time;for(const a of state.night.active){const r=state.rooms[a.room],x=r.x+r.w*.4-state.cameraX,y=sy(r.y);if(a.type==="flicker"){if(Math.sin(t*23)+Math.sin(t*7)>.6){ctx.fillStyle="rgba(255,220,160,.13)";ctx.fillRect(r.x-state.cameraX,sy(r.ceiling),r.w,170);}}else if(a.type==="rattle"){const o=r.objects.find(o=>o.type==="drawer");ctx.fillStyle="#8a5a45";ctx.fillRect(o.x-state.cameraX-10+Math.sin(t*40)*3,y-38,20,8);}else{ctx.fillStyle="#020204";ctx.beginPath();ctx.ellipse(x,y-45,13,45,0,0,7);ctx.arc(x,y-98,11,0,7);ctx.fill();ctx.fillStyle="#cfd6e6";ctx.fillRect(x-5,y-100,2,2);ctx.fillRect(x+4,y-100,2,2);}}}
 function draw(){background();for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawLight();drawAnomalies();drawMonster();}}
-function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
+function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();displayCtx.setTransform(1,0,0,1,0,0);displayCtx.imageSmoothingEnabled=false;displayCtx.clearRect(0,0,canvas.width,canvas.height);displayCtx.drawImage(renderCanvas,0,0,canvas.width,canvas.height);if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&!e.repeat){pause();return;}if((e.code==="KeyE"||e.code==="KeyF")&&!e.repeat){interact();return;}if((e.code==="KeyS"||e.code==="ArrowDown")&&!e.repeat){descend();return;}keys.add(e.code);if(e.code==="Space"&&!e.repeat)jump();});
 window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("blur",()=>{keys.clear();if(state.mode==="playing")pause();});
 
