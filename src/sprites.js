@@ -70,12 +70,12 @@ const WATCHER=[
 "kk..............kk"
 ];
 const CRAWLER=[
-"......................",
-"......kkkkkk..........",
-"...kkkkkkkkkkkk.......",
-"..kkkkgkkkkkkkkkkk....",
-".kkkkkkkkkkkkkkkkkkk..",
-"kkkkkkkkkkkkkkkkkkkkk.",
+".......................",
+"......kkkkkk...........",
+"...kkkkkkkkkkkk........",
+"..kkkkgkkkkkkkkkkk.....",
+".kkkkkkkkkkkkkkkkkkk...",
+"kkkkkkkkkkkkkkkkkkkkk..",
 "kk..kk...kk...kk..wwk..",
 "k...k.....k...k........",
 "k..kk.....kk..kk.......",
