@@ -1,4 +1,4 @@
-/* Лестницы: подняться — запрыгнуть, спуститься — встать над пролётом и нажать «вниз». */
+/* Лестницы: вход на пролёт обычным движением, без прыжка и отдельной кнопки. */
 (function (root) {
   "use strict";
   const heightAt = (s, cx) => s.lowerY - (s.lowerY - s.upperY) * Math.max(0, Math.min(1, (cx - s.x) / s.w));
@@ -12,6 +12,6 @@
     if (cx <= s.x) return { cx: s.x - 1, y: s.lowerY, exit: true };
     return { cx, y: heightAt(s, cx), exit: false };
   }
-  const api = { heightAt, land, below, walk };
+  const api = { heightAt, walk };
   if (typeof module !== "undefined") module.exports = api; else root.Stairs = api;
 })(this);
