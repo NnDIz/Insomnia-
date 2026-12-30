@@ -27,6 +27,8 @@ test("5000 seed-домов имеют непрерывные этажи, две 
       assert.strictEqual(end,h.width,where);
     }
     assert.deepStrictEqual(h.stairs.map(s=>[s.from,s.to]),[[0,1],[1,2],[2,3]],where);
+    const entrance=h.rooms.find(r=>r.floor===0&&r.kind==="entry");
+    assert.ok(entrance&&h.stairs[0].x>=entrance.x&&h.stairs[0].x+h.stairs[0].w<=entrance.x+entrance.w,where+" первая лестница должна быть доступна из прихожей");
     for(const r of h.rooms){
       assert.ok(r.objects.some(o=>o.type==="switch")&&r.objects.some(o=>o.type==="drawer"),where);
       const boxes=r.furniture.map(i=>[i.x-i.w/2,i.x+i.w/2])
