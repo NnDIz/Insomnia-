@@ -72,6 +72,15 @@ function drawRoom(r){
   ctx.fillStyle="#55414a";ctx.fillRect(wx-5,wy+5,7,72);ctx.fillRect(wx+68,wy+5,7,72);
   ctx.fillStyle="#211d27";ctx.fillRect(wx-7,wy+80,86,5);
   ctx.fillStyle="#92775d";ctx.fillRect(wx-5,wy-7,76,3);
+  // Old cast-iron radiator beneath the window.
+  const rx=wx+10,ry=y-45;
+  ctx.fillStyle="#171820";ctx.fillRect(rx-3,ry+3,58,8);
+  ctx.fillStyle="#5c5b5a";ctx.fillRect(rx,ry,52,7);
+  for(let rib=0;rib<8;rib++){
+   ctx.fillStyle=rib%2?"#77716a":"#8a8074";ctx.fillRect(rx+2+rib*6,ry+1,4,5);
+   ctx.fillStyle="#35343a";ctx.fillRect(rx+3+rib*6,ry+1,1,5);
+  }
+  ctx.fillStyle="#9a8b78";ctx.fillRect(rx+5,ry-2,2,3);ctx.fillRect(rx+45,ry-2,2,3);
  }
  // Individual worn floorboards with gaps, knots and scuffed highlights.
  ctx.fillStyle="#181a22";ctx.fillRect(x,y-9,r.w,9);
@@ -108,18 +117,36 @@ function drawRoom(r){
   }
   if(o.used){ctx.fillStyle="#e5d7b8";ctx.fillRect(ox+11,y-42,3,3);}
  }
- // Old ceiling moulding, exposed wiring and a framed family photograph.
+ // Old ceiling moulding and exposed wiring.
  ctx.fillStyle="#171820";ctx.fillRect(x,top+3,r.w,3);
  ctx.fillStyle="rgba(156,132,105,.24)";ctx.fillRect(x,top+6,r.w,1);
+ ctx.fillStyle="#171820";ctx.fillRect(x+r.w*.12,top+10,r.w*.76,2);
+ ctx.fillStyle="rgba(130,113,91,.38)";ctx.fillRect(x+r.w*.12,top+12,r.w*.76,1);
+ // Every room has its own wall object: portrait, tarnished mirror or stopped clock.
  const frameX=Math.round(x+r.w*.24),frameY=Math.round(top+48);
- ctx.fillStyle="#14151c";ctx.fillRect(frameX-3,frameY-3,42,49);
- ctx.fillStyle="#826b53";ctx.fillRect(frameX,frameY,36,43);
- ctx.fillStyle="#b49a78";ctx.fillRect(frameX+3,frameY+3,30,37);
- ctx.fillStyle="#25303b";ctx.fillRect(frameX+5,frameY+5,26,33);
- ctx.fillStyle="#6e777c";ctx.fillRect(frameX+8,frameY+9,8,8);
- ctx.fillStyle="#303744";ctx.fillRect(frameX+6,frameY+21,24,13);
- ctx.fillStyle="#151923";ctx.fillRect(frameX+18,frameY+15,7,15);
- ctx.fillStyle="#d0b38b";ctx.fillRect(frameX+16,frameY+4,3,2);
+ if(r.id%3===0){
+  ctx.fillStyle="#14151c";ctx.fillRect(frameX-3,frameY-3,42,49);
+  ctx.fillStyle="#826b53";ctx.fillRect(frameX,frameY,36,43);
+  ctx.fillStyle="#25303b";ctx.fillRect(frameX+4,frameY+4,28,35);
+  ctx.fillStyle="#6e777c";ctx.fillRect(frameX+8,frameY+8,8,8);
+  ctx.fillStyle="#303744";ctx.fillRect(frameX+6,frameY+21,24,13);
+  ctx.fillStyle="#151923";ctx.fillRect(frameX+18,frameY+15,7,15);
+  ctx.fillStyle="#d0b38b";ctx.fillRect(frameX+16,frameY+4,3,2);
+ }else if(r.id%3===1){
+  ctx.fillStyle="#171820";ctx.fillRect(frameX-4,frameY-4,43,49);
+  ctx.fillStyle="#78644f";ctx.fillRect(frameX,frameY,35,41);
+  ctx.fillStyle="#101722";ctx.fillRect(frameX+4,frameY+4,27,33);
+  ctx.fillStyle="rgba(173,194,204,.42)";ctx.fillRect(frameX+7,frameY+7,4,23);
+  ctx.fillStyle="rgba(173,194,204,.20)";ctx.fillRect(frameX+13,frameY+6,13,2);
+  ctx.fillStyle="#c1a77e";ctx.fillRect(frameX+2,frameY+2,31,1);
+ }else{
+  ctx.fillStyle="#171820";ctx.fillRect(frameX+3,frameY+1,31,31);
+  ctx.fillStyle="#8d795f";ctx.fillRect(frameX+5,frameY+3,27,27);
+  ctx.fillStyle="#24242a";ctx.fillRect(frameX+8,frameY+6,21,21);
+  ctx.fillStyle="#d4c3a1";ctx.fillRect(frameX+18,frameY+8,1,9);
+  ctx.fillRect(frameX+18,frameY+17,7,1);
+  ctx.fillStyle="#a08b6c";ctx.fillRect(frameX+17,frameY+4,3,2);
+ }
  // A small ceiling pendant makes the rooms feel inhabited, even when unlit.
  const lampX=Math.round(x+r.w*.5),lampY=top+20;
  ctx.fillStyle="#14151c";ctx.fillRect(lampX-1,top+3,2,13);
