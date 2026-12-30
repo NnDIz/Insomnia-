@@ -30,6 +30,7 @@
     watcher: pan => tone(55, 2.5, .15, "sine", pan, 52),
     crawler: pan => tone(1400, .15, .04, "square", pan, 300),
     mimic: pan => tone(330, .6, .05, "triangle", pan, 660),
+    stalker: pan => { tone(42, 2.2, .11, "sine", pan, 28); tone(760, .9, .012, "sawtooth", pan, 190); },
     hit: () => { tone(400, .9, .2, "sawtooth", 0, 40); tone(65, .5, .15, "square", 0, 30); }
   };
   root.Sound = { start, play: (name, pan = 0) => sounds[name](pan), pause: () => ac && ac.suspend() };
