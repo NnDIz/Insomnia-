@@ -12,6 +12,23 @@
     return { rng, active: null, wait: minutes === 5 ? 28 : minutes === 10 ? 42 : 58, lastKind: null };
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function doorStop(from, to, floor, doors) {
+    let target = to;
+    for (const door of doors || []) {
+      if (door.open || door.floor !== floor) continue;
+      const side = Math.sign(from - door.x);
+      if (side && (door.x - from) * (door.x - target) <= 0) target = door.x + side * 22;
+    }
+    return target;
+  }
+  function moveMonster(a, target, p, out) {
+    const next = clamp(target, 24, p.width - 24);
+    const stopped = doorStop(a.x, next, a.floor, p.doors);
+    const blocked = Math.abs(stopped - next) > 1;
+    if (blocked && !a.doorBlocked) out.events.push(a.kind === "crawler" ? "С той стороны двери послышался скрежет." : "За дверью кто-то тяжело навалился на дерево.");
+    a.doorBlocked = blocked;
+    a.x = stopped;
+  }
   function chooseKind(rng, lastKind, habits = {}) {
     const run = clamp(habits.running || 0, 0, 1);
     const hide = clamp(habits.hiding || 0, 0, 1);
@@ -74,10 +91,13 @@
     } else if (a.kind === "crawler") {
       // Слышит шаги даже в темноте. Закрытая дверь действительно блокирует его.
       const running = clamp((p.habits || {}).running || 0, 0, 1);
+      const noisyDoor = (p.doors || []).filter(d => d.floor === a.floor && d.noiseT > 0)
+        .sort((left, right) => right.noiseT - left.noiseT)[0];
       if (same && p.moving) { a.soundTargetX = p.x; a.soundT = running > .3 ? 2.8 + running * 1.7 : 0; }
       else a.soundT = Math.max(0, (a.soundT || 0) - dt);
-      const hearsEcho = same && !p.moving && a.soundT > 0 && running > .3;
-      if (hearsEcho && !a.echoing) out.events.push("Скрежет не стих, когда ты остановился.");
+      if (noisyDoor) { a.soundTargetX = noisyDoor.noiseX; a.soundT = Math.max(a.soundT || 0, Math.min(noisyDoor.noiseT, 3.5)); }
+      const hearsEcho = same && !p.moving && ((a.soundT > 0 && running > .3) || !!noisyDoor);
+      if (hearsEcho && !a.echoing) out.events.push(noisyDoor ? "Скрежет направился к двери, которую ты тронул." : "Скрежет не стих, когда ты остановился.");
       a.echoing = hearsEcho;
       if (same && (p.moving || hearsEcho)) {
         const target = p.moving ? p.x : a.soundTargetX;
@@ -86,10 +106,7 @@
         const familiarRoute = visited && p.room && visited.id === p.room.id ? .12 : 0;
         const speed = (105 + 105 * clamp(p.tension || 0, 0, 1)) * (1 + running * .28 + familiarRoute);
         const nx = a.x + Math.sign(target - a.x) * Math.min(remaining, speed * dt);
-        const blocked = (p.doors || []).some(d =>
-          !d.open && d.floor === a.floor && (d.x - a.x) * (d.x - nx) <= 0
-        );
-        if (!blocked) a.x = nx;
+        moveMonster(a, nx, p, out);
       }
       if (same) out.drain = .35;
       if (same && a.age > 2.5 && Math.abs(a.x - p.x) < 30) {
@@ -102,7 +119,7 @@
         a.phase += dt;
         const hesitation = 1.8 - clamp((p.habits || {}).flashlight || 0, 0, 1) * .55;
         if (a.phase > hesitation) {
-          a.x = clamp(a.x + Math.sign(p.x - a.x) * Math.min(dist, 95), 24, p.width - 24);
+          moveMonster(a, a.x + Math.sign(p.x - a.x) * Math.min(dist, 95), p, out);
           a.phase = 0;
         }
       }
@@ -113,11 +130,13 @@
       if (same) {
         const inSight = Math.sign(a.x - p.x) === (p.face || 1) && dist < 520;
         const beamFacing = p.flashlightOn && inSight && dist < 460;
-        if (beamFacing) a.x -= Math.sign(p.x - a.x) * 185 * dt;
+        let nextX = a.x;
+        if (beamFacing) nextX -= Math.sign(p.x - a.x) * 185 * dt;
         else if (!inSight) {
           const multiplier = a.wasSeen ? 1.55 : 1;
-          a.x += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * multiplier * dt);
+          nextX += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * multiplier * dt);
         }
+        moveMonster(a, nextX, p, out);
         if (inSight && !a.wasSeen && !beamFacing) out.events.push("Он остановился, когда ты посмотрел в его сторону.");
         if (!inSight && a.wasSeen) out.events.push("За спиной послышался тяжёлый шаг.");
         a.wasSeen = inSight;
