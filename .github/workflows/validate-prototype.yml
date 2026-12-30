@@ -25,6 +25,7 @@ jobs:
           node --check src/psychology.js
           node --check src/lore.js
           node --check src/anomalies.js
+          node --check src/memory.js
           node --check src/audio.js
           node --check src/sprites.js
           node --check src/stairs.js
@@ -37,5 +38,6 @@ jobs:
           test -s game.js
           grep -q 'id="game"' index.html
           grep -q 'src="src/generator.js"' index.html
+          grep -q 'src="src/memory.js"' index.html
           grep -q 'src="game.js"' index.html
           grep -q 'href="style.css"' index.html
