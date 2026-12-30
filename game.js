@@ -108,6 +108,26 @@ function drawRoom(r){
   }
   if(o.used){ctx.fillStyle="#e5d7b8";ctx.fillRect(ox+11,y-42,3,3);}
  }
+ // Old ceiling moulding, exposed wiring and a framed family photograph.
+ ctx.fillStyle="#171820";ctx.fillRect(x,top+3,r.w,3);
+ ctx.fillStyle="rgba(156,132,105,.24)";ctx.fillRect(x,top+6,r.w,1);
+ const frameX=Math.round(x+r.w*.24),frameY=Math.round(top+48);
+ ctx.fillStyle="#14151c";ctx.fillRect(frameX-3,frameY-3,42,49);
+ ctx.fillStyle="#826b53";ctx.fillRect(frameX,frameY,36,43);
+ ctx.fillStyle="#b49a78";ctx.fillRect(frameX+3,frameY+3,30,37);
+ ctx.fillStyle="#25303b";ctx.fillRect(frameX+5,frameY+5,26,33);
+ ctx.fillStyle="#6e777c";ctx.fillRect(frameX+8,frameY+9,8,8);
+ ctx.fillStyle="#303744";ctx.fillRect(frameX+6,frameY+21,24,13);
+ ctx.fillStyle="#151923";ctx.fillRect(frameX+18,frameY+15,7,15);
+ ctx.fillStyle="#d0b38b";ctx.fillRect(frameX+16,frameY+4,3,2);
+ // A small ceiling pendant makes the rooms feel inhabited, even when unlit.
+ const lampX=Math.round(x+r.w*.5),lampY=top+20;
+ ctx.fillStyle="#14151c";ctx.fillRect(lampX-1,top+3,2,13);
+ ctx.fillStyle="#665440";ctx.fillRect(lampX-9,lampY+12,18,3);
+ ctx.fillStyle="#a18a69";ctx.fillRect(lampX-6,lampY+15,12,4);
+ ctx.fillStyle=r.light?"#e7c98b":"#37323a";ctx.fillRect(lampX-3,lampY+19,6,2);
+ // Hairline plaster cracks around old nails.
+ if(r.id%3===0){ctx.strokeStyle="rgba(5,6,10,.48)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+r.w*.78,top+18);ctx.lineTo(x+r.w*.77,top+29);ctx.lineTo(x+r.w*.79,top+35);ctx.lineTo(x+r.w*.775,top+43);ctx.stroke();}
  // Room plaque.
  ctx.fillStyle="rgba(7,9,14,.82)";ctx.fillRect(x+12,top+12,Math.min(170,r.w-24),24);
  ctx.fillStyle="#8b7967";ctx.fillRect(x+12,top+12,2,24);
