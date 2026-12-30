@@ -266,11 +266,11 @@ function furnitureArt(kind){
  });
 }
 const api={
- hero(ctx,x,y,face,step){blit(ctx,rows("hero-"+step,step?HERO2:HERO),x,y,face<0);},
- watcher(ctx,x,y){blit(ctx,rows("watcher",WATCHER),x,y);},
- crawler(ctx,x,y,face,step){const img=rows("crawler",CRAWLER);blit(ctx,img,x,y,face<0);},
- stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*2,y);},
- mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y);},
+ hero(ctx,x,y,face,step){blit(ctx,rows("hero-"+step,step?HERO2:HERO),x,y,face<0,2.5);},
+ watcher(ctx,x,y){blit(ctx,rows("watcher",WATCHER),x,y+Math.sin((root.performance?root.performance.now():0)*.0017)*2);ctx.save();ctx.globalAlpha=.72;ctx.fillStyle="#f1d99b";ctx.fillRect(Math.round(x-15),Math.round(y-77),4,3);ctx.fillRect(Math.round(x+10),Math.round(y-77),4,3);ctx.restore();},
+ crawler(ctx,x,y,face,step){const img=rows("crawler",CRAWLER);blit(ctx,img,x,y+(step%2?2:0),face<0,3.7);},
+ stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*3,y+Math.sin(phase*2.2)*1.5, false,3.8);},
+ mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y+Math.sin((root.performance?root.performance.now():0)*.002)*1.5,false,3.8);},
  furniture(ctx,kind,x,y){const img=furnitureArt(kind);blit(ctx,img,x,y,false,4);},
  door(ctx,x,y,open){
   const img=canvas("door-"+open,24,32,g=>{
@@ -295,7 +295,7 @@ const api={
    rect(6,12,12,2,"#b17b4e");rect(8,14,8,4,"#d1b995");rect(9,18,6,2,lit?"#f1d99b":"#282936");
    rect(10,20,4,2,lit?"#d8b46c":"#171923");rect(7,11,2,3,"#d2a16a");rect(15,11,2,3,"#d2a16a");
   });
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-24),Math.round(y-2),48,48);ctx.restore();
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-16),Math.round(y-2),32,32);ctx.restore();
  },
  wallProp(ctx,kind,x,y){
   const key=kind==="portrait"?"portrait":kind==="mirror"?"mirror":"clock";
@@ -317,7 +317,7 @@ const api={
    else{g.fillRect(4,8,w-8,2);g.fillRect(5,12,3,11);g.fillRect(w-8,12,3,11);}
    if(used){g.fillStyle="#f1d99b";g.fillRect(w-5,2,2,2);}
   });
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-w*2),Math.round(y-h*4),w*4,h*4);ctx.restore();
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-w*.75),Math.round(y-h*1.5),w*1.5,h*1.5);ctx.restore();
  }
 };
 root.Sprites=api;
