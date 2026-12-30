@@ -18,5 +18,6 @@
   const messages={portrait:"На портрете кто-то открыл глаза.",mirror:"В зеркале движение запоздало.",clock:"Часы на стене пошли не в ту сторону."};
   return{active:state.active,event:messages[kind]};
  }
- return{createAnomalies,update};
+ const api={createAnomalies,update};
+ if(typeof module!=="undefined")module.exports=api;else root.Anomalies=api;
 })(this);
