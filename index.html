@@ -12,19 +12,19 @@
 <main id="app">
   <canvas id="game" aria-label="Игровая сцена — процедурный дом в 2D сбоку"></canvas>
   <header class="hud">
-    <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · ПРОТОТИП</span></div>
+    <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · BUILD 0.5</span></div>
     <div class="room-readout" id="roomReadout">Дом ещё не исследован</div>
     <div class="hud-actions"><span id="stats"></span><span class="seed" id="seedReadout"></span><button class="icon-button" id="pauseButton" aria-label="Пауза">ПАУЗА</button></div>
   </header>
   <section class="overlay" id="startScreen">
     <div class="panel">
-      <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 0.4</p>
+      <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 0.5</p>
       <h1>Дом не спит.</h1>
       <p>Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.</p>
       <label>Длительность ночи <select id="duration"><option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="30">30 минут</option></select></label>
       <button class="primary" id="startButton">Войти в дом</button>
       <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>F — включить или выключить фонарик</span><span>Лестницы — входи на пролёт обычным движением</span><span>E — действие и укрытие · Esc — пауза</span></div>
-      <small>Без фонарика дом почти полностью чёрный. Выключай его, чтобы скрыться от существ. В укрытии время отматывается назад. Лампы, долго горящие без перерыва, привлекают монстра: он разобьёт их. Ищи запасные лампочки в кладовке. Свет в комнатах восстанавливает рассудок.</small>
+      <small>Без фонарика дом почти полностью чёрный. Направляй луч на высокую тень, чтобы отогнать её; ползущий всё равно слышит шаги. Прячься в подходящей мебели. В укрытии время отматывается назад. Долго горящие лампы привлекают опасность: ищи запасные лампочки в кладовке. Свет в комнатах помогает восстановить рассудок.</small>
     </div>
   </section>
   <section class="overlay hidden" id="pauseScreen">
