@@ -63,3 +63,26 @@ test("ползущий быстрее реагирует на постоянны
   const out = M.update(hidden, .5, player({ moving: true, hidden: true, habits: { running: 1 } }));
   assert.strictEqual(out.hit, 0);
 });
+
+test("ползущий запоминает последние шаги бегущего игрока",()=>{
+ const m=spawn("crawler",700);
+ M.update(m,.5,player({moving:true,habits:{running:1}}));
+ const before=m.active.x;
+ M.update(m,.5,player({moving:false,x:500,habits:{running:1}}));
+ assert.ok(m.active.x<before,"существо должно идти к последнему источнику шума");
+});
+test("подменыш не двигается внутри направленного луча, но крадётся вне него",()=>{
+ const lit=spawn("mimic",700);
+ for(let i=0;i<20;i++)M.update(lit,.1,player({flashlightOn:true,face:1,habits:{flashlight:1}}));
+ assert.strictEqual(lit.active.x,700);
+ const blind=spawn("mimic",700);
+ for(let i=0;i<20;i++)M.update(blind,.1,player({flashlightOn:true,face:-1,habits:{flashlight:1}}));
+ assert.ok(blind.active.x<700);
+});
+test("наблюдатель усиливает давление в комнате привычного укрытия",()=>{
+ const m=spawn("watcher",600);m.active.targetRoomId=4;
+ const ordinary=M.update(m,.1,player({room:{id:2,x:0,w:900}})).drain;
+ const marked=spawn("watcher",600);marked.active.targetRoomId=4;
+ const remembered=M.update(marked,.1,player({room:{id:4,x:0,w:900}})).drain;
+ assert.ok(remembered>ordinary);
+});
