@@ -14,3 +14,20 @@ test("ползущий: шаги выдают, укрытие и дверь сп
   assert.strictEqual(go({ moving: true, doors: [{ x: 600, floor: 0, open: false }] }), 0);
 });
 test("наблюдатель исчезает вблизи", () => { const m = spawn("watcher", 600); M.update(m, .1, player()); assert.strictEqual(m.active, null); });
+
+test("фонарь отталкивает преследователя только если направлен на него", () => {
+  const lit = spawn("stalker", 600);
+  M.update(lit, .5, player({ flashlightOn: true, face: 1 }));
+  assert.ok(lit.active.x > 600);
+  const dark = spawn("stalker", 600);
+  M.update(dark, .5, player({ flashlightOn: false, face: 1 }));
+  assert.ok(dark.active.x < 600);
+});
+test("ползущий слышит шаги в темноте, но не находит спрятавшегося игрока", () => {
+  const dark = spawn("crawler", 700);
+  M.update(dark, .5, player({ moving: true, flashlightOn: false }));
+  assert.ok(dark.active.x < 700);
+  const hidden = spawn("crawler", 700);
+  const out = M.update(hidden, .5, player({ moving: true, hidden: true, flashlightOn: false }));
+  assert.strictEqual(out.hit, 0);
+});
