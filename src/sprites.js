@@ -119,12 +119,41 @@ const api={
  mimic(ctx,x,y){put(ctx,fromRows("mimic",MIMIC),x,y);},
  furniture(ctx,kind,x,y){
   const [w,h,rects]=FURNITURE[kind]||FURNITURE.chair;
-  const img=make("f-"+kind,w,h+8,g=>{
+  const img=make("f-"+kind,w,h+12,g=>{
+   // Soft contact shadow and the original hand-built pixel silhouette.
+   g.fillStyle="rgba(0,0,0,.42)";g.fillRect(2,h+7,w-4,3);
    rects.split(" ").forEach(part=>{const [a,b,c,d]=part.slice(1).split(",").map(Number);g.fillStyle=C[part[0]];g.fillRect(a,b+8,c,d);});
    g.fillStyle="rgba(8,10,16,.22)";
    if(kind==="bed"||kind==="sofa"){g.fillRect(4,17,w-8,1);g.fillRect(4,20,w-8,1);}
    if(kind==="shelf"){g.fillRect(3,19,w-6,1);g.fillRect(3,30,w-6,1);}
    if(kind==="desk"||kind==="table"){g.fillRect(3,10,w-6,1);}
+   // Material-specific edge wear, stitching, grain and small household clutter.
+   if(["bed","sofa"].includes(kind)){
+    g.fillStyle="rgba(231,213,185,.22)";g.fillRect(7,10,w-14,1);g.fillRect(9,13,1,3);
+    g.fillStyle="rgba(10,9,13,.42)";g.fillRect(8,18,w-16,1);
+    g.fillStyle="#a58a78";g.fillRect(w-13,11,2,2);
+   }
+   if(["table","desk"].includes(kind)){
+    g.fillStyle="rgba(225,183,128,.25)";g.fillRect(5,9,w-10,1);g.fillRect(8,12,Math.max(4,w-20),1);
+    g.fillStyle="#29252a";g.fillRect(5,14,2,2);g.fillStyle="#c1a477";g.fillRect(w-9,11,2,1);
+   }
+   if(kind==="kitchen"){
+    g.fillStyle="#272a30";g.fillRect(4,17,10,1);g.fillRect(18,17,10,1);g.fillRect(32,17,8,1);
+    g.fillStyle="#b6b0a1";g.fillRect(4,5,8,1);g.fillRect(19,5,8,1);
+    g.fillStyle="#11151d";g.fillRect(5,20,8,5);g.fillRect(19,20,8,5);g.fillRect(33,20,8,5);
+   }
+   if(kind==="shelf"){
+    g.fillStyle="#a78b6b";g.fillRect(3,18,w-6,1);g.fillRect(3,29,w-6,1);
+    g.fillStyle="#9b7770";g.fillRect(5,5,3,5);g.fillStyle="#64778b";g.fillRect(12,4,4,7);
+    g.fillStyle="#c0ad85";g.fillRect(20,6,4,4);
+   }
+   if(kind==="washer"){
+    g.fillStyle="#a9a9aa";g.fillRect(6,9,14,1);g.fillStyle="#18202c";g.fillRect(7,12,12,12);
+    g.fillStyle="#52677a";g.fillRect(9,14,8,8);g.fillStyle="rgba(205,220,225,.35)";g.fillRect(10,15,2,2);
+   }
+   if(kind==="chair"){
+    g.fillStyle="rgba(225,190,145,.24)";g.fillRect(4,17,7,1);g.fillStyle="#30251f";g.fillRect(3,26,2,3);
+   }
   });put(ctx,img,x,y);
  }
 };
