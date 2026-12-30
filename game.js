@@ -276,7 +276,19 @@ function drawAtmosphere(){
  ctx.fillStyle="rgba(150,165,190,.025)";
  for(let y=0;y<state.h;y+=4)ctx.fillRect(0,y,state.w,1);
 }
-function draw(){background();ctx.save();ctx.translate(state.w*.5,state.h*.5);ctx.scale(1.28,1.28);ctx.translate(-state.w*.5,-state.h*.5);for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawAnomalies();drawHouseAnomaly();drawMemory();drawMonster();if(state.lampThreat){const rr=state.rooms[state.lampThreat.room];Sprites.watcher(ctx,rr.x+rr.w*.5-state.cameraX,sy(rr.y));}drawLight();drawLampGlows();drawDeception();drawPsychology();}ctx.restore();drawAtmosphere();}
+function drawMenuFigure(){
+ if(state.mode!=="menu")return;
+ const t=(performance.now()||0)*.001;
+ const x=state.w*.82,y=state.h*.88;
+ ctx.save();ctx.globalAlpha=.72;
+ Sprites.stalker(ctx,x+Math.sin(t*.7)*3,y,t);
+ ctx.restore();
+ ctx.save();ctx.globalCompositeOperation="screen";
+ ctx.globalAlpha=.2+.08*Math.sin(t*2);
+ ctx.fillStyle="#c7d4e4";ctx.fillRect(x-13,y-87,5,3);ctx.fillRect(x+8,y-87,5,3);
+ ctx.restore();
+}
+function draw(){background();ctx.save();ctx.translate(state.w*.5,state.h*.5);ctx.scale(1.28,1.28);ctx.translate(-state.w*.5,-state.h*.5);for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();drawMenuFigure();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawAnomalies();drawHouseAnomaly();drawMemory();drawMonster();if(state.lampThreat){const rr=state.rooms[state.lampThreat.room];Sprites.watcher(ctx,rr.x+rr.w*.5-state.cameraX,sy(rr.y));}drawLight();drawLampGlows();drawDeception();drawPsychology();}ctx.restore();drawAtmosphere();}
 function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();displayCtx.setTransform(1,0,0,1,0,0);displayCtx.imageSmoothingEnabled=false;displayCtx.clearRect(0,0,canvas.width,canvas.height);displayCtx.drawImage(renderCanvas,0,0,canvas.width,canvas.height);if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&!e.repeat){pause();return;}if(e.code==="KeyE"&&!e.repeat){interact();return;}keys.add(e.code);});
 window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&state.mode==="playing"){state.flashlightOn=!state.flashlightOn;toast(state.flashlightOn?"Фонарик включён.":"Фонарик выключен. В темноте тебя труднее заметить.");}});window.addEventListener("blur",()=>{keys.clear();if(state.mode==="playing")pause();});
