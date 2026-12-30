@@ -88,9 +88,9 @@ test("наблюдатель усиливает давление в комнат
 });
 
 test("наблюдатель выбирает привычное укрытие как точку появления",()=>{
- const m=M.createMonsters(createRng(31),5);m.wait=0;
+ const m=M.createMonsters(createRng(6),5);m.wait=0;
  const memoryProfile={hideRoom:{id:8,floor:0,x:0,w:300,hides:4,visits:7}};
- M.update(m,.1,player({x:500,room:{id:2,x:300,w:600},memoryProfile}));
+ M.update(m,.1,player({x:500,room:{id:2,x:300,w:600},habits:{hiding:1},memoryProfile}));
  assert.strictEqual(m.active.kind,"watcher");
  assert.strictEqual(m.active.targetRoomId,8);
  assert.ok(m.active.x<300);
