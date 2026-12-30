@@ -118,3 +118,25 @@ test("фонарь отталкивает сталкера сильнее, че�
  M.update(lit,.5,player({flashlightOn:true,face:1}));
  assert.ok(lit.active.x>watched.active.x);
 });
+
+test("закрытая дверь физически останавливает подменыша",()=>{
+ const m=spawn("mimic",700);
+ for(let i=0;i<30;i++)M.update(m,.1,player({flashlightOn:false,face:-1,doors:[{x:600,floor:0,open:false}]}));
+ assert.ok(m.active.x>600,"подменыш не должен пройти сквозь закрытую дверь");
+});
+test("закрытая дверь физически останавливает сталкера",()=>{
+ const m=spawn("stalker",700);
+ for(let i=0;i<80;i++)M.update(m,.1,player({flashlightOn:false,face:-1,doors:[{x:600,floor:0,open:false}]}));
+ assert.ok(m.active.x>600,"сталкер не должен пройти сквозь закрытую дверь");
+});
+test("открытая дверь не блокирует сталкера",()=>{
+ const m=spawn("stalker",700);
+ for(let i=0;i<20;i++)M.update(m,.1,player({flashlightOn:false,face:-1,doors:[{x:600,floor:0,open:true}]}));
+ assert.ok(m.active.x<600,"через открытую дверь сталкер должен пройти");
+});
+test("ползущий реагирует на шум закрытой или открытой двери",()=>{
+ const m=spawn("crawler",900);
+ const out=M.update(m,.2,player({x:500,doors:[{x:600,floor:0,open:false,noiseX:590,noiseT:3}]}));
+ assert.ok(m.active.x<900);
+ assert.ok(out.events.some(e=>e.includes("двери")));
+});
