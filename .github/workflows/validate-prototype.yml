@@ -23,6 +23,8 @@ jobs:
           node --check src/night.js
           node --check src/monsters.js
           node --check src/audio.js
+          node --check src/sprites.js
+          node --check src/stairs.js
       - name: Run gameplay logic tests
         run: node --test
       - name: Verify required page files
