@@ -272,6 +272,31 @@ const api={
  stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*2,y);},
  mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y);},
  furniture(ctx,kind,x,y){const img=furnitureArt(kind);blit(ctx,img,x,y,false,4);},
+ door(ctx,x,y,open){
+  const img=canvas("door-"+open,24,32,g=>{
+   const rect=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h);};
+   rect(1,0,22,32,"#08090e");rect(3,1,18,30,"#382720");rect(4,2,16,28,"#765047");
+   rect(6,3,1,26,"#b17b4e");rect(17,3,1,26,"#49352f");
+   rect(7,4,10,9,"#49352f");rect(8,5,8,7,"#765047");rect(7,15,10,12,"#49352f");rect(8,16,8,10,"#765047");
+   rect(9,6,6,1,"#b17b4e");rect(9,17,6,1,"#b17b4e");
+   rect(19,15,2,3,"#f1d99b");rect(2,29,20,2,"#11151d");
+   for(let yy=4;yy<28;yy+=6)rect(5,yy,1,2,"#d2a16a");
+   if(open){rect(4,2,4,28,"#202a32");rect(5,3,2,26,"#405875");}
+  });
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  if(open){ctx.translate(x+12,y);ctx.transform(1,0,-.32,1,0,0);ctx.drawImage(img,0,0,8,116);}
+  else ctx.drawImage(img,x-43,y,86,116);
+  ctx.restore();
+ },
+ ceilingLamp(ctx,x,y,lit){
+  const img=canvas("ceiling-lamp-"+lit,24,24,g=>{
+   const rect=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(a,b,w,h);};
+   rect(11,0,2,9,"#171923");rect(8,8,8,2,"#49352f");rect(5,10,14,2,"#765047");
+   rect(6,12,12,2,"#b17b4e");rect(8,14,8,4,"#d1b995");rect(9,18,6,2,lit?"#f1d99b":"#282936");
+   rect(10,20,4,2,lit?"#d8b46c":"#171923");rect(7,11,2,3,"#d2a16a");rect(15,11,2,3,"#d2a16a");
+  });
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-24),Math.round(y-2),48,48);ctx.restore();
+ },
  wallProp(ctx,kind,x,y){
   const key=kind==="portrait"?"portrait":kind==="mirror"?"mirror":"clock";
   const img=rows("wall-"+key,WALL[key]);ctx.save();ctx.imageSmoothingEnabled=false;
