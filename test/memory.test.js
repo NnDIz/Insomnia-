@@ -12,7 +12,7 @@ test("укрытие не создаёт повторный эффект и cool
 test("профиль памяти находит самое частое укрытие и посещаемую комнату",()=>{
  const m=create(22),rooms=[{id:1,floor:0,x:0,w:300},{id:2,floor:0,x:300,w:300}];
  for(let i=0;i<3;i++)M.recordHide(m,2);
- for(let i=0;i<5;i++){M.enterRoom(m,1);M.enterRoom(m,2);}
+ for(let i=0;i<5;i++){M.enterRoom(m,1);M.enterRoom(m,2);}M.enterRoom(m,3);M.enterRoom(m,2);
  const p=M.getBehaviorProfile(m,rooms);
  assert.strictEqual(p.hideRoom.id,2);
  assert.strictEqual(p.visitedRoom.id,2);
