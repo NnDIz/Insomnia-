@@ -18,7 +18,7 @@ button:active{transform:translateY(1px)}button:focus-visible{outline:2px solid #
 .hint{position:absolute;z-index:2;bottom:16px;left:50%;transform:translateX(-50%);padding:9px 13px;background:rgba(5,7,12,.76);border:1px solid rgba(180,190,210,.16);color:#aeb5c5;font-size:10px;white-space:nowrap;pointer-events:none}.hint i{color:#626b7e;font-style:normal;padding:0 4px}
 .message{white-space:pre-line;position:absolute;z-index:3;left:50%;top:19%;transform:translateX(-50%);width:max-content;max-width:min(500px,90vw);padding:12px 17px;background:rgba(7,9,15,.93);border:1px solid #454b5c;color:#e5e7ee;font-size:12px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}.message.show{opacity:1}
 .touch-controls{display:none;position:absolute;z-index:3;left:0;right:0;bottom:12px;padding:0 14px;justify-content:space-between;align-items:end;pointer-events:none}
-.move-controls,.action-controls{display:flex;gap:8px}.touch-controls button{pointer-events:auto;min-width:52px;min-height:50px;padding:9px;background:rgba(17,21,31,.82);border:1px solid #687083;color:#fff;font-size:11px;touch-action:none}
+.move-controls,.action-controls{display:flex;gap:8px;flex-wrap:wrap;max-width:48%}.touch-controls button{pointer-events:auto;min-width:52px;min-height:50px;padding:9px;background:rgba(17,21,31,.82);border:1px solid #687083;color:#fff;font-size:11px;touch-action:none}
 @media(pointer:coarse){.touch-controls{display:flex}.hint{bottom:76px;font-size:9px}.hud{padding:10px 12px}.room-readout{font-size:10px}.seed{display:none}}
 @media(max-width:600px){.brand{font-size:10px}.brand span{font-size:8px}.room-readout{max-width:42%;line-height:1.35}.controls-note{grid-template-columns:1fr}.controls-note b{grid-column:auto}.panel{padding:25px}.hud{gap:7px}}
 
