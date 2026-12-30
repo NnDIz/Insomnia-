@@ -370,7 +370,7 @@ function shadow(ctx,x,y,w,alpha=.32){
 const api={
  hero(ctx,x,y,face,step){shadow(ctx,x,y,20,.36);const img=detailedArt("hero");blit(ctx,img,x,y,face<0,1.08);if(step){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#9aafbd";ctx.fillRect(Math.round(x-8),Math.round(y-35),3,9);ctx.restore();}},
  watcher(ctx,x,y){const bob=Math.sin((root.performance?root.performance.now():0)*.0017)*3;ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#a9b5c9";ctx.beginPath();ctx.ellipse(x,y-3,31,7,0,0,Math.PI*2);ctx.fill();ctx.restore();blit(ctx,detailedArt("watcher"),x,y+ bob, false,1.48);},
- crawler(ctx,x,y,face,step){shadow(ctx,x,y,34,.5);blit(ctx,detailedArt("crawler"),x,y+(step%2?2:0),face<0,1.95);}
+ crawler(ctx,x,y,face,step){shadow(ctx,x,y,34,.5);blit(ctx,detailedArt("crawler"),x,y+(step%2?2:0),face<0,1.95);},
  stalker(ctx,x,y,phase=0){shadow(ctx,x,y,25,.48);ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#8795ad";ctx.beginPath();ctx.ellipse(x,y-48,32,55,0,0,Math.PI*2);ctx.fill();ctx.restore();blit(ctx,detailedArt("stalker"),x+Math.sin(phase*1.7)*2,y+Math.sin(phase*2.2)*1.5,false,1.38);},
  mimic(ctx,x,y){shadow(ctx,x,y,28,.42);blit(ctx,detailedArt("mimic"),x,y+Math.sin((root.performance?root.performance.now():0)*.002)*1.5,false,1.48);},
  wall(ctx,x,y,w,h,variant=0){
