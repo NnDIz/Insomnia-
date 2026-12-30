@@ -4,10 +4,10 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, feature/side-view-house-prototype]
+    branches: [main, feature/side-view-house-prototype, feature/night-systems]
 
 jobs:
-  static-check:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -17,12 +17,29 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
-        run: node --check game.js
+        run: |
+          node --check game.js
+          node --check src/generator.js
+          node --check src/night.js
+          node --check src/monsters.js
+          node --check src/psychology.js
+          node --check src/deception.js
+          node --check src/lore.js
+          node --check src/anomalies.js
+          node --check src/memory.js
+          node --check src/audio.js
+          node --check src/sprites.js
+          node --check src/stairs.js
+      - name: Run gameplay logic tests
+        run: node --test
       - name: Verify required page files
         run: |
           test -s index.html
           test -s style.css
           test -s game.js
           grep -q 'id="game"' index.html
+          grep -q 'src="src/generator.js"' index.html
+          grep -q 'src="src/memory.js"' index.html
+          grep -q 'src="src/deception.js"' index.html
           grep -q 'src="game.js"' index.html
           grep -q 'href="style.css"' index.html

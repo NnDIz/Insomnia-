@@ -5,38 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080a10">
   <meta name="description" content="Бессонница — атмосферный 2D хоррор-прототип с процедурным домом.">
-  <title>Бессонница — первая игровая сцена</title>
+  <title>Бессонница — ночь в старом доме</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app">
   <canvas id="game" aria-label="Игровая сцена — процедурный дом в 2D сбоку"></canvas>
   <header class="hud">
-    <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · ПРОТОТИП</span></div>
+    <div class="brand">БЕССОННИЦА <span>НОЧЬ 01 · BUILD 1.7</span></div>
     <div class="room-readout" id="roomReadout">Дом ещё не исследован</div>
-    <div class="clock-readout" id="clockReadout">ДО РАССВЕТА 05:00 · РАССУДОК 100%</div>
-    <div class="hud-actions"><span class="seed" id="seedReadout"></span><button class="icon-button" id="pauseButton" aria-label="Пауза">ПАУЗА</button></div>
+    <div class="hud-actions"><span id="stats"></span><span class="seed" id="seedReadout"></span><button class="icon-button" id="pauseButton" aria-label="Пауза">ПАУЗА</button></div>
   </header>
   <section class="overlay" id="startScreen">
     <div class="panel">
-      <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 0.3</p>
+      <p class="eyebrow">ПРОЦЕДУРНАЯ НОЧЬ · BUILD 1.7</p>
       <h1>Дом не спит.</h1>
-      <p>Переживи ночь. Включай свет, следи за лампами, ищи признаки чужого присутствия и не позволяй гостям поймать тебя.</p>
+      <p>Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.</p>
+      <label>Длительность ночи <select id="duration"><option value="5">5 минут</option><option value="10" selected>10 минут</option><option value="30">30 минут</option></select></label>
       <button class="primary" id="startButton">Войти в дом</button>
-      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>Лестницы — ходить вверх и вниз без прыжка</span><span>Клик / касание — направить фонарь</span><span>E — включить свет, осмотреться или спрятаться · Esc — пауза</span></div>
-      <small>Исследуй комнаты, открывай двери и проверяй старые выключатели. Гости появляются в доме. Не дай им тебя поймать.</small>
+      <div class="controls-note"><b>Управление</b><span>A / D или ← / → — идти</span><span>F — включить или выключить фонарик</span><span>Лестницы — ↑ у нижней площадки — войти, → — подняться; ↓ у верхней — войти, ← — спуститься</span><span>E — действие и укрытие · Esc — пауза</span></div>
+      <small>Без фонарика дом почти полностью чёрный. Направляй луч на высокую тень, чтобы отогнать её; ползущий всё равно слышит шаги. Прячься в подходящей мебели. В укрытии время отматывается назад. Долго горящие лампы привлекают опасность: ищи запасные лампочки в кладовке. Свет в комнатах помогает восстановить рассудок.</small>
     </div>
   </section>
   <section class="overlay hidden" id="pauseScreen">
     <div class="panel compact"><p class="eyebrow">ПЕРЕДЫШКА</p><h2>Пауза</h2><p>Дом никуда не исчезнет.</p><button class="primary" id="resumeButton">Продолжить</button><button class="secondary" id="restartButton">Начать новую ночь</button></div>
   </section>
-  <div class="hint" id="hint">A / D — идти · клик — фонарь · E — взаимодействие</div>
+  <section class="overlay hidden" id="endScreen"><div class="panel compact"><h2 id="endTitle"></h2><p id="endText"></p><button class="primary" id="againButton">В главное меню</button></div></section>
+  <div class="hint" id="hint">A / D — идти · ↑ у нижней площадки · → вверх · ↓ у верхней · ← вниз · F — фонарь · E — действие</div>
   <div class="message" id="message" aria-live="polite"></div>
   <div class="touch-controls" id="touchControls">
-    <div class="move-controls"><button data-key="ArrowLeft" aria-label="Влево">ВЛЕВО</button><button data-key="ArrowRight" aria-label="Вправо">ВПРАВО</button></div>
+    <div class="move-controls"><button data-key="ArrowLeft" aria-label="Влево">ВЛЕВО</button><button data-key="ArrowRight" aria-label="Вправо">ВПРАВО</button><button data-key="ArrowUp" aria-label="Вверх по лестнице">ВВЕРХ</button><button data-key="ArrowDown" aria-label="Вниз по лестнице">ВНИЗ</button></div>
     <div class="action-controls"><button data-action="inspect">ДЕЙСТВИЕ</button></div>
   </div>
 </main>
+<script src="src/generator.js"></script>
+<script src="src/night.js"></script>
+<script src="src/monsters.js"></script>
+<script src="src/psychology.js"></script>
+<script src="src/deception.js"></script>
+<script src="src/lore.js"></script>
+<script src="src/anomalies.js"></script>
+<script src="src/memory.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/sprites.js"></script>
+<script src="src/stairs.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

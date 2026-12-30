@@ -1,106 +1,302 @@
 (()=>{
 "use strict";
-const canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),$=id=>document.getElementById(id);
-const ui={start:$("startScreen"),pause:$("pauseScreen"),startBtn:$("startButton"),pauseBtn:$("pauseButton"),resume:$("resumeButton"),restart:$("restartButton"),room:$("roomReadout"),seed:$("seedReadout"),message:$("message"),hint:$("hint"),touch:$("touchControls"),clock:$("clockReadout")};
-const TYPES=[["Прихожая","entry"],["Гостиная","sofa"],["Кухня","kitchen"],["Столовая","table"],["Ванная","bath"],["Спальня","bed"],["Детская","toy"],["Кабинет","desk"],["Кладовая","shelf"],["Прачечная","washer"],["Комната отдыха","chair"],["Коридор","hall"]];
-const state={mode:"menu",w:0,h:0,dpr:1,cameraX:0,cameraY:0,floors:[],rooms:[],stairs:[],worldW:0,houseName:"",seed:0,last:0,toast:0,mouse:{x:0,y:0,active:false},time:0,timeLeft:300,sanity:100,nextSpawn:22,monsters:[],hidden:false,hideTimer:0,hideCooldown:0,repairTarget:null,repairProgress:0,near:null};
-const player={x:70,y:0,w:25,h:58,vx:0,vy:0,ground:true,stairId:null,face:1,speed:210};
+const canvas=document.getElementById("game"),displayCtx=canvas.getContext("2d"),renderCanvas=document.createElement("canvas"),ctx=renderCanvas.getContext("2d"),$=id=>document.getElementById(id);
+const ui={start:$("startScreen"),pause:$("pauseScreen"),startBtn:$("startButton"),pauseBtn:$("pauseButton"),resume:$("resumeButton"),restart:$("restartButton"),room:$("roomReadout"),seed:$("seedReadout"),message:$("message"),hint:$("hint"),touch:$("touchControls")};
+const state={doors:[],night:null,mode:"menu",w:0,h:0,dpr:1,cameraX:0,cameraY:0,floors:[],rooms:[],stairs:[],worldW:0,houseName:"",seed:0,last:0,toast:0,mouse:{x:0,y:0,active:false},time:0,near:null,hideCooldown:0,flashlightOn:true,bulbs:0,lampThreat:null,psychology:null,hallucination:null,houseAnomaly:null,houseEffect:null,houseMemory:null,memoryEffect:null,habits:{running:0,hiding:0,flashlight:0}};
+const player={x:70,y:0,w:25,h:58,vx:0,vy:0,ground:true,face:1,speed:210,stair:null,floor:0};
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function random(seed){let t=seed>>>0;t+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}
-function buildHouse(seed){
- const layouts=[
-  {name:"СТАРЫЙ ОСОБНЯК",stairs:[620,1580,850],floors:[
-   [["Прихожая","entry",0,420],["Гостиная","sofa",420,200],["Столовая","table",810,470],["Кабинет","desk",1280,380],["Кладовая","shelf",1850,650]],
-   [["Спальня","bed",0,430],["Детская","toy",430,420],["Коридор","hall",850,430],["Ванная","bath",1280,300],["Комната отдыха","chair",1770,730]],
-   [["Кухня","kitchen",0,520],["Прачечная","washer",520,330],["Коридор","hall",1040,270],["Спальня","bed",1310,500],["Кабинет","desk",1810,690]],
-   [["Чердак","shelf",0,620],["Старая спальня","bed",620,430],["Коридор","hall",1050,430],["Запертая комната","desk",1480,520],["Кладовая","shelf",2000,500]]
-  ]},
-  {name:"УЗКИЙ ДОХОДНЫЙ ДОМ",stairs:[1510,560,1660],floors:[
-   [["Подъезд","entry",0,470],["Общая комната","chair",470,480],["Кухня","kitchen",950,560],["Коридор","hall",1700,800]],
-   [["Комната 1","bed",0,560],["Комната 2","desk",750,230],["Общая кухня","kitchen",980,530],["Ванная","bath",1700,800]],
-   [["Комната 3","bed",0,450],["Детская","toy",450,470],["Коридор","hall",920,430],["Комната 4","chair",1350,310],["Кладовая","shelf",1850,650]],
-   [["Чердак","shelf",0,550],["Комната смотрителя","desk",550,480],["Коридор","hall",1030,470],["Пустая комната","chair",1500,1000]]
-  ]},
-  {name:"СТАРЫЙ ЗАГОРОДНЫЙ ДОМ",stairs:[920,1320,520],floors:[
-   [["Тамбур","entry",0,500],["Гостиная","sofa",500,420],["Столовая","table",920,500],["Кухня","kitchen",1420,500],["Веранда","chair",1920,580]],
-   [["Спальня","bed",0,600],["Кабинет","desk",600,420],["Коридор","hall",1020,300],["Ванная","bath",1510,340],["Гостевая","bed",1850,650]],
-   [["Игровая","toy",0,520],["Комната отдыха","chair",710,310],["Коридор","hall",1020,400],["Прачечная","washer",1420,430],["Кладовая","shelf",1850,650]],
-   [["Чердак","shelf",0,700],["Старая детская","toy",700,450],["Коридор","hall",1150,400],["Голубиная комната","chair",1550,950]]
-  ]},
-  {name:"ПЕРЕКОШЕННЫЙ ДОМ",stairs:[1180,720,1510],floors:[
-   [["Прихожая","entry",0,520],["Гостиная","sofa",520,660],["Коридор","hall",1180,420],["Столовая","table",1600,430],["Кухня","kitchen",2030,470]],
-   [["Кладовая","shelf",0,420],["Спальня","bed",420,300],["Коридор","hall",910,270],["Детская","toy",1180,470],["Кабинет","desk",1650,850]],
-   [["Ванная","bath",0,520],["Прачечная","washer",520,460],["Коридор","hall",980,300],["Комната отдыха","chair",1280,230],["Спальня","bed",1700,800]],
-   [["Чердак","shelf",0,600],["Коридор","hall",600,580],["Комната с часами","desk",1180,520],["Пустая комната","chair",1700,800]]
-  ]}
- ];
- const layout=layouts[(seed>>>0)%layouts.length],width=2500,spacing=205,floors=[],stairs=[],rooms=[];
- let rngState=seed>>>0;const rnd=()=>{rngState=(rngState+0x6D2B79F5)>>>0;return random(rngState);};
- for(let level=0;level<4;level++){
-  const y=-level*spacing,stairX=layout.stairs[level]??null,stairW=190;
-  const segments=stairX===null?[{x:0,w:width}]:[{x:0,w:stairX},{x:stairX+stairW,w:width-stairX-stairW}];
-  floors.push({id:level,y,stairX,stairW,ceiling:y-170,segments});
-  for(const entry of layout.floors[level]){
-   const [name,kind,x,w]=entry;
-   const room={id:rooms.length,floor:level,name,kind,x,w,y,window:rnd()>.35,light:false,bulb:true,lightTimer:0,objects:[],checked:false};
-   room.objects=[{type:"switch",x:x+65,label:"Выключатель",used:false},{type:"drawer",x:x+w*.55,label:"Ящик",used:false},{type:"hide",x:x+w*.55+34,label:"Укрыться за мебелью",used:false}];
-   if(rnd()>.48)room.objects.push({type:"note",x:x+w*.78,label:"Записка",used:false});
-   rooms.push(room);
-  }
-  if(level<3)stairs.push({id:level,x:stairX,w:stairW,lowerY:y,upperY:y-spacing,from:level,to:level+1});
- }
- return{floors,stairs,rooms,width,layoutName:layout.name};
-}
-function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));ctx.setTransform(state.dpr,0,0,state.dpr,0,0);}
-function toast(t){ui.message.textContent=t;ui.message.classList.add("show");state.toast=performance.now()+2700;}
+const buildHouse=House.buildHouse;
+function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));renderCanvas.width=Math.max(1,Math.ceil(r.width*.78));renderCanvas.height=Math.max(1,Math.ceil(r.height*.78));ctx.setTransform(renderCanvas.width/r.width,0,0,renderCanvas.height/r.height,0,0);ctx.imageSmoothingEnabled=false;displayCtx.imageSmoothingEnabled=false;}
+function toast(t,duration=2700){ui.message.textContent=t;ui.message.classList.add("show");state.toast=performance.now()+duration;}
 function floorFor(y){let best=state.floors[0];for(const f of state.floors)if(Math.abs(f.y-y)<Math.abs(best.y-y))best=f;return best;}
-function roomAt(x=player.x+player.w/2,y=player.y+player.h){const f=floorFor(y);return state.rooms.find(r=>r.floor===f.id&&x>=r.x&&x<r.x+r.w)||state.rooms.find(r=>r.floor===f.id)||state.rooms[0];}
-function start(){state.seed=Math.floor(Math.random()*0xfffffffe)+1;const b=buildHouse(state.seed);state.floors=b.floors;state.stairs=b.stairs;state.rooms=b.rooms;state.worldW=b.width;state.houseName=b.layoutName;player.x=65;player.y=state.floors[0].y-player.h;player.vx=player.vy=0;player.ground=true;player.stairId=null;state.cameraX=0;state.cameraY=state.floors[1].y-state.h*.58;state.time=0;state.timeLeft=300;state.sanity=100;state.nextSpawn=22;state.monsters=[];state.hidden=false;state.hideTimer=0;state.hideCooldown=0;state.repairTarget=null;state.repairProgress=0;state.mode="playing";state.mouse.active=false;ui.start.classList.add("hidden");ui.pause.classList.add("hidden");ui.hint.style.display="";ui.seed.textContent="SEED "+state.seed.toString(16).toUpperCase();ui.start.querySelector("h1").textContent="Дом не спит.";ui.start.querySelector(".panel>p:not(.eyebrow)").textContent="Ты не помнишь, как оказался здесь. Двери закрыты, лампы работают через раз, а в ящиках кто-то оставил вещи.";ui.startBtn.textContent="Войти в дом";toast(state.houseName+". Доживи до рассвета. Свет не вечен.");}
-function pause(){if(state.mode==="playing"){state.mode="paused";ui.pause.classList.remove("hidden");keys.clear();}else if(state.mode==="paused")resume();}
-function resume(){state.mode="playing";ui.pause.classList.add("hidden");}
+function roomAt(x=player.x+player.w/2,y=player.y+player.h){const f=state.floors.find(f=>f.id===player.floor)||floorFor(y);return state.rooms.find(r=>r.floor===f.id&&x>=r.x&&x<r.x+r.w)||state.rooms.find(r=>r.floor===f.id)||state.rooms[0];}
+function start(){const fixed=Number(new URLSearchParams(location.search).get("seed"));state.seed=fixed>0?fixed>>>0:Math.floor(Math.random()*0xfffffffe)+1;const b=buildHouse(state.seed);state.floors=b.floors;state.stairs=b.stairs;state.rooms=b.rooms;for(const room of state.rooms)room.light=false;state.worldW=b.width;state.houseName=b.layoutName;player.x=65;player.y=state.floors[0].y-player.h;player.vx=player.vy=0;player.ground=true;player.floor=0;state.hideCooldown=0;state.cameraX=0;state.cameraY=state.floors[0].y-state.h*.5;state.flashlightOn=true;state.bulbs=0;state.lampThreat=null;state.time=0;state.mode="playing";state.mouse.active=false;player.stair=null;ui.start.classList.add("hidden");ui.pause.classList.add("hidden");ui.hint.style.display="";ui.seed.textContent="SEED "+state.seed;state.doors=state.rooms.filter(r=>r.x>0).map(r=>({x:r.x,floor:r.floor,open:false,noiseT:0,noiseX:r.x}));state.night=Night.createNight(b,Number($("duration").value),House.createRng(state.seed^0x5bd1e995));$("endScreen").classList.add("hidden");state.monsters=Monsters.createMonsters(House.createRng(state.seed^0x2c1b3c6d),Number($("duration").value));state.psychology=Psychology.createPsychology(House.createRng(state.seed^0x71c3a9d5));state.hallucination=null;state.deception=Deception.createDeception(House.createRng(state.seed^0x39ac7e21));state.deceptionEffect=null;state.houseAnomaly=Anomalies.createAnomalies(House.createRng(state.seed^0x4a17c9e3));state.houseEffect=null;state.houseMemory=HouseMemory.createHouseMemory(House.createRng(state.seed^0x6d2b79f5));state.memoryEffect=null;state.loreFound=0;state.habits={running:0,hiding:0,flashlight:0};state.hidden=false;state.stepT=0;state.creakT=8;Sound.start();toast(state.houseName+". Четыре этажа связаны тремя лестницами.");}
+function pause(){if(state.mode==="playing"){Sound.pause();state.mode="paused";ui.pause.classList.remove("hidden");keys.clear();}else if(state.mode==="paused")resume();}
+function resume(){Sound.start();state.mode="playing";ui.pause.classList.add("hidden");}
 function sy(y){return y-state.cameraY;}
-function background(){const g=ctx.createLinearGradient(0,0,0,state.h);g.addColorStop(0,"#090c14");g.addColorStop(.58,"#171b27");g.addColorStop(1,"#080a10");ctx.fillStyle=g;ctx.fillRect(0,0,state.w,state.h);ctx.save();ctx.translate(-state.cameraX*.12,0);for(let i=0;i<20;i++){const x=i*190-40,y=state.h*.48+(i%3)*30;ctx.fillStyle="#0c1019";ctx.fillRect(x,y,80,170);ctx.beginPath();ctx.moveTo(x-15,y);ctx.lineTo(x+40,y-65);ctx.lineTo(x+95,y);ctx.fill();}ctx.restore();}
-function furniture(r,x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle="#171820";ctx.strokeStyle="#514b4c";ctx.lineWidth=3;switch(r.kind){case"sofa":ctx.fillRect(-65,-55,130,48);ctx.strokeRect(-65,-55,130,48);break;case"kitchen":ctx.fillRect(-65,-76,130,76);ctx.strokeRect(-65,-76,130,76);ctx.fillStyle="#74717a";ctx.fillRect(-55,-68,110,7);break;case"table":ctx.fillRect(-65,-43,130,10);ctx.fillRect(-55,-33,9,33);ctx.fillRect(46,-33,9,33);break;case"bed":ctx.fillRect(-75,-36,150,36);ctx.strokeRect(-75,-36,150,36);ctx.fillStyle="#77717c";ctx.fillRect(-65,-50,48,15);break;case"shelf":ctx.fillRect(-42,-105,84,105);ctx.strokeRect(-42,-105,84,105);for(let yy=-75;yy<0;yy+=30)ctx.fillRect(-37,yy,74,4);break;case"washer":ctx.fillRect(-38,-72,76,72);ctx.strokeRect(-38,-72,76,72);ctx.beginPath();ctx.arc(0,-35,20,0,Math.PI*2);ctx.stroke();break;case"desk":ctx.fillRect(-65,-62,130,10);ctx.fillRect(-55,-52,9,52);ctx.fillRect(46,-52,9,52);break;default:ctx.fillRect(-40,-55,80,55);ctx.strokeRect(-40,-55,80,55);}ctx.restore();}
-function drawRoom(r){const x=r.x-state.cameraX,y=sy(r.y),top=sy(r.ceiling);if(x+r.w<0||x>state.w||top>state.h||y<0)return;const shades=["#242735","#292832","#252c32","#302a2a"];ctx.fillStyle=shades[r.id%4];ctx.fillRect(x,top,r.w,y-top);ctx.fillStyle="#34313a";ctx.fillRect(x,top,r.w,10);ctx.fillStyle="#151820";ctx.fillRect(x,top+10,r.w,7);for(let px=x+25;px<x+r.w;px+=54){ctx.strokeStyle="rgba(170,170,180,.055)";ctx.beginPath();ctx.moveTo(px,top+18);ctx.lineTo(px,y-8);ctx.stroke();}
- if(r.window){const wx=x+r.w*.68;ctx.fillStyle="#111a29";ctx.fillRect(wx,top+35,72,86);ctx.strokeStyle="#596477";ctx.lineWidth=4;ctx.strokeRect(wx,top+35,72,86);ctx.beginPath();ctx.moveTo(wx+36,top+36);ctx.lineTo(wx+36,top+119);ctx.moveTo(wx+2,top+78);ctx.lineTo(wx+70,top+78);ctx.stroke();}
- furniture(r,x+r.w*.55,y);
- for(const o of r.objects){const ox=o.x-state.cameraX;if(ox<x-20||ox>x+r.w+20||o.type==="hide")continue;ctx.fillStyle=o.type==="switch"?(r.bulb?"#737c8c":"#5b302c"):o.type==="drawer"?"#493b35":"#d0c8ac";ctx.fillRect(ox-9,y-37,18,29);ctx.strokeStyle="#827064";ctx.strokeRect(ox-9,y-37,18,29);if(o.used){ctx.fillStyle="#b9bdc8";ctx.font="10px monospace";ctx.fillText("✓",ox-3,y-43);}}
- ctx.fillStyle="rgba(7,9,14,.62)";ctx.fillRect(x+12,top+12,Math.min(170,r.w-24),22);ctx.fillStyle="#b9bdc8";ctx.font="10px ui-monospace";ctx.fillText(r.name.toUpperCase(),x+21,top+27);
- if(r.light){const lx=x+65,ly=top+26;ctx.save();ctx.globalCompositeOperation="screen";const glow=ctx.createRadialGradient(lx,ly,4,lx,ly,125);glow.addColorStop(0,"rgba(255,215,145,.22)");glow.addColorStop(1,"rgba(255,190,100,0)");ctx.fillStyle=glow;ctx.fillRect(lx-125,ly-125,250,250);ctx.restore();}
+function background(){
+ ctx.fillStyle="#090d18";ctx.fillRect(0,0,state.w,state.h);
+ // Pixel night sky: block stars, distant roofs and a cold moon.
+ ctx.fillStyle="#c7c4b5";ctx.fillRect(state.w*.78,Math.max(28,state.h*.13),14,14);
+ ctx.fillStyle="#9aa5b7";ctx.fillRect(state.w*.78+4,Math.max(28,state.h*.13)-4,6,6);
+ for(let i=0;i<34;i++){
+  const sx=(i*97+31)%Math.max(1,state.w),syy=(i*53+19)%Math.max(1,Math.floor(state.h*.48));
+  ctx.fillStyle=i%5===0?"#8795ad":"#4d5a70";ctx.fillRect(sx,syy,2,2);
+ }
+ ctx.save();ctx.translate(-Math.floor(state.cameraX*.12/8)*8,0);
+ for(let i=0;i<24;i++){
+  const x=i*190-40,y=state.h*.48+(i%3)*30,h=90+(i*37)%95;
+  ctx.fillStyle="#101725";ctx.fillRect(x,y-h,92,h+190);
+  ctx.fillStyle="#151e2d";ctx.fillRect(x-8,y-h+10,108,8);
+  ctx.fillStyle="#0b111c";ctx.fillRect(x+12,y-h-12,5,12);ctx.fillRect(x+66,y-h-20,5,20);
+  for(let wy=y-h+26;wy<y+60;wy+=28)for(let wx=x+14;wx<x+84;wx+=24){
+   ctx.fillStyle=((i+wx+wy)%4<1)?"#596077":"#222d40";ctx.fillRect(wx,wy,8,11);
+  }
+ }
+ ctx.restore();
+ ctx.fillStyle="#080b12";ctx.fillRect(0,state.h-18,state.w,18);
 }
-function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){const x=seg.x-state.cameraX;if(x+seg.w<0||x>state.w)continue;ctx.fillStyle="#514b49";ctx.fillRect(x,y,seg.w,12);ctx.fillStyle="#171820";ctx.fillRect(x,y+12,seg.w,9);ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);}}
- for(const s of state.stairs){const x=s.x-state.cameraX,lo=sy(s.lowerY),hi=sy(s.upperY);if(x+s.w<0||x>state.w)continue;ctx.fillStyle="#191820";ctx.beginPath();ctx.moveTo(x,lo);ctx.lineTo(x+s.w,hi);ctx.lineTo(x+s.w,hi+13);ctx.lineTo(x,lo+13);ctx.closePath();ctx.fill();ctx.strokeStyle="#8b7869";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,lo);ctx.lineTo(x+s.w,hi);ctx.stroke();const steps=12;for(let i=0;i<=steps;i++){const px=x+s.w*i/steps,py=lo-(lo-hi)*i/steps;ctx.strokeStyle="#766354";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+9,py+5);ctx.stroke();}ctx.strokeStyle="#62574e";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+8,lo-22);ctx.lineTo(x+s.w-2,hi-22);ctx.stroke();}
+function furniture(r,x,y){Sprites.furniture(ctx,r.kind,x,y);}
+function drawRoom(r){
+ const x=r.x-state.cameraX,y=sy(r.y),top=sy(r.ceiling);
+ if(x+r.w<0||x>state.w||top>state.h||y<0)return;
+ const wall=["#252936","#2b2830","#252d32","#30292a"][r.id%4];
+ ctx.fillStyle=wall;ctx.fillRect(x,top,r.w,y-top);
+ Sprites.wall(ctx,x,top,r.w,y-top,r.id);
+ // Pixel wall panels, seams and age marks.
+ ctx.fillStyle="rgba(8,10,16,.24)";ctx.fillRect(x,top,r.w,5);
+ // Layered, aged wallpaper with stains, nail marks and peeling seams.
+ for(let px=Math.floor(x/34)*34;px<x+r.w;px+=34){
+  const k=Math.abs(Math.floor(px/34)*17+r.id*31);
+  ctx.fillStyle="rgba(174,165,150,.035)";ctx.fillRect(px,top+12,1,y-top-22);
+  if(k%5===0){ctx.fillStyle="rgba(5,7,12,.16)";ctx.fillRect(px+4,top+38,12,2);ctx.fillRect(px+7,top+40,2,8);ctx.fillRect(px+9,top+48,5,1);}
+  if(k%7===0){ctx.fillStyle="rgba(112,91,78,.10)";ctx.fillRect(px+11,top+66,7,13);ctx.fillRect(px+8,top+73,3,7);}
+  if(k%9===0){ctx.fillStyle="rgba(190,177,151,.10)";ctx.fillRect(px+2,top+24,2,2);ctx.fillRect(px+5,top+28,1,1);}
+ }
+ ctx.fillStyle="rgba(9,10,15,.34)";ctx.fillRect(x,top+10,r.w,5);
+ ctx.fillStyle="#39343a";ctx.fillRect(x,top+15,r.w,2);
+ ctx.fillStyle="rgba(150,128,105,.12)";ctx.fillRect(x,top+17,r.w,1);
+ // Window with a cold night outside, chunky frame and reflected moonlight.
+ if(r.window){
+  const wx=Math.round(x+r.w*.68),wy=Math.round(top+35);
+  // Window glass, distant rooftops, condensation and heavy old curtains.
+  ctx.fillStyle="#080e19";ctx.fillRect(wx,wy,72,86);
+  ctx.fillStyle="#17283c";ctx.fillRect(wx+5,wy+5,62,76);
+  ctx.fillStyle="#24364a";ctx.fillRect(wx+8,wy+48,56,29);
+  ctx.fillStyle="#101a29";ctx.fillRect(wx+11,wy+53,12,24);ctx.fillRect(wx+28,wy+43,16,34);ctx.fillRect(wx+49,wy+57,12,20);
+  ctx.fillStyle="#c1c8d0";ctx.fillRect(wx+49,wy+14,2,2);ctx.fillRect(wx+16,wy+27,1,1);
+  ctx.fillStyle="#68758a";ctx.fillRect(wx-4,wy-4,80,5);ctx.fillRect(wx-4,wy+82,80,5);
+  ctx.fillRect(wx-4,wy,5,82);ctx.fillRect(wx+71,wy,5,82);
+  ctx.fillStyle="#596477";ctx.fillRect(wx+34,wy+3,4,78);ctx.fillRect(wx+4,wy+40,68,4);
+  ctx.fillStyle="rgba(174,195,225,.16)";ctx.fillRect(wx+8,wy+8,3,27);
+  ctx.fillStyle="#332b35";ctx.fillRect(wx-7,wy-2,13,91);ctx.fillRect(wx+66,wy-2,13,91);
+  ctx.fillStyle="#55414a";ctx.fillRect(wx-5,wy+5,7,72);ctx.fillRect(wx+68,wy+5,7,72);
+  ctx.fillStyle="#211d27";ctx.fillRect(wx-7,wy+80,86,5);
+  ctx.fillStyle="#92775d";ctx.fillRect(wx-5,wy-7,76,3);
+  // Old cast-iron radiator beneath the window.
+  const rx=wx+10,ry=y-45;
+  ctx.fillStyle="#171820";ctx.fillRect(rx-3,ry+3,58,8);
+  ctx.fillStyle="#5c5b5a";ctx.fillRect(rx,ry,52,7);
+  for(let rib=0;rib<8;rib++){
+   ctx.fillStyle=rib%2?"#77716a":"#8a8074";ctx.fillRect(rx+2+rib*6,ry+1,4,5);
+   ctx.fillStyle="#35343a";ctx.fillRect(rx+3+rib*6,ry+1,1,5);
+  }
+  ctx.fillStyle="#9a8b78";ctx.fillRect(rx+5,ry-2,2,3);ctx.fillRect(rx+45,ry-2,2,3);
+ }
+ // Individual worn floorboards with gaps, knots and scuffed highlights.
+ ctx.fillStyle="#181a22";ctx.fillRect(x,y-9,r.w,9);
+ ctx.fillStyle="#49372f";ctx.fillRect(x,y-7,r.w,7);
+ ctx.fillStyle="#8b6a4d";ctx.fillRect(x,y-7,r.w,1);
+ for(let px=Math.floor(x/52)*52;px<x+r.w;px+=52){
+  const plank=(Math.floor(px/52)+r.id*3)%4;
+  ctx.fillStyle=["#5b4438","#634a3b","#513d34","#70523f"][plank];ctx.fillRect(px,y-5,50,5);
+  ctx.fillStyle="rgba(13,10,10,.48)";ctx.fillRect(px+50,y-6,2,7);
+  ctx.fillStyle="rgba(205,166,119,.14)";ctx.fillRect(px+4,y-5,Math.max(4,18+plank*4),1);
+  if(plank===2){ctx.fillStyle="rgba(20,12,10,.45)";ctx.fillRect(px+23,y-4,5,1);ctx.fillRect(px+25,y-3,2,1);}
+ }
+ ctx.fillStyle="#171820";ctx.fillRect(x,y-10,r.w,2);
+ ctx.fillStyle="#9a7656";ctx.fillRect(x,y-2,r.w,1);
+ for(const i of r.furniture)furniture(i,i.x-state.cameraX,y);
+ // Objects are drawn as little pixel props, not generic flat rectangles.
+ for(const o of r.objects){
+  const ox=Math.round(o.x-state.cameraX);if(ox<x-20||ox>x+r.w+20)continue;
+  Sprites.object(ctx,o.type,ox,y,o.used);
+ }
+ // Old ceiling moulding and exposed wiring.
+ ctx.fillStyle="#171820";ctx.fillRect(x,top+3,r.w,3);
+ ctx.fillStyle="rgba(156,132,105,.24)";ctx.fillRect(x,top+6,r.w,1);
+ ctx.fillStyle="#171820";ctx.fillRect(x+r.w*.12,top+10,r.w*.76,2);
+ ctx.fillStyle="rgba(130,113,91,.38)";ctx.fillRect(x+r.w*.12,top+12,r.w*.76,1);
+ // Авторские пиксельные настенные образы: семейный портрет, зеркало, остановившиеся часы.
+ const frameX=Math.round(x+r.w*.24),frameY=Math.round(top+47);
+ Sprites.wallProp(ctx,r.id%3===0?"portrait":r.id%3===1?"mirror":"clock",frameX,frameY);
+ // A small ceiling pendant makes the rooms feel inhabited, even when unlit.
+ const lampX=Math.round(x+r.w*.5),lampY=top+20;
+ Sprites.ceilingLamp(ctx,lampX,lampY,r.light&&!r.lampBroken);
+ // Hairline plaster cracks around old nails.
+ if(r.id%3===0){ctx.strokeStyle="rgba(5,6,10,.48)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+r.w*.78,top+18);ctx.lineTo(x+r.w*.77,top+29);ctx.lineTo(x+r.w*.79,top+35);ctx.lineTo(x+r.w*.775,top+43);ctx.stroke();}
+ // Room plaque.
+ ctx.fillStyle="rgba(7,9,14,.82)";ctx.fillRect(x+12,top+12,Math.min(170,r.w-24),24);
+ ctx.fillStyle="#8b7967";ctx.fillRect(x+12,top+12,2,24);
+ ctx.fillStyle="#d2c2a8";ctx.font="bold 10px ui-monospace";ctx.fillText(r.name.toUpperCase(),x+21,top+28);
+ if(r.light){
+  const lx=x+65,ly=top+26;
+  ctx.save();ctx.globalCompositeOperation="screen";
+  const glow=ctx.createRadialGradient(lx,ly,4,lx,ly,125);
+  glow.addColorStop(0,"rgba(255,215,145,.22)");glow.addColorStop(1,"rgba(255,190,100,0)");
+  ctx.fillStyle=glow;ctx.fillRect(lx-125,ly-125,250,250);ctx.restore();
+ }
+}
+function drawArchitecture(){for(const f of state.floors){const y=sy(f.y),top=sy(f.ceiling);if(y<-30||top>state.h+30)continue;for(const seg of f.segments){
+ const x=Math.round(seg.x-state.cameraX);if(x+seg.w<0||x>state.w)continue;
+ ctx.fillStyle="#211d20";ctx.fillRect(x,y,seg.w,21);
+ ctx.fillStyle="#765a45";ctx.fillRect(x,y,seg.w,5);
+ ctx.fillStyle="#a17c5c";ctx.fillRect(x,y,seg.w,2);
+ for(let px=Math.floor(x/48)*48;px<x+seg.w;px+=48){
+  ctx.fillStyle="#594335";ctx.fillRect(px,y+5,2,7);
+  ctx.fillStyle="#8c694d";ctx.fillRect(px+3,y+6,40,2);
+  ctx.fillStyle="#30272a";ctx.fillRect(px+3,y+13,42,2);
+  ctx.fillStyle="#b18c68";ctx.fillRect(px+7,y+3,2,2);ctx.fillRect(px+37,y+3,2,2);
+ }
+ ctx.fillStyle="#171820";ctx.fillRect(x,y+21,seg.w,5);
+ ctx.fillStyle="#34313a";ctx.fillRect(x,top,seg.w,8);
+}}
+ for(const s of state.stairs){
+ const x=Math.round(s.x-state.cameraX),lo=Math.round(sy(s.lowerY)),hi=Math.round(sy(s.upperY));
+ if(x+s.w<0||x>state.w)continue;
+ const steps=12,sw=Math.ceil(s.w/steps),sh=(lo-hi)/steps;
+ for(let i=0;i<steps;i++){
+  const px=x+i*sw,py=Math.round(lo-(i+1)*sh);
+  ctx.fillStyle="#604b3d";ctx.fillRect(px,py,sw,Math.max(3,Math.round(sh)));
+  ctx.fillStyle="#a17d5d";ctx.fillRect(px,py,sw,3);
+  ctx.fillStyle="#302923";ctx.fillRect(px,py+3,sw,2);
+ }
+ ctx.fillStyle="#b18c68";ctx.fillRect(x-4,hi-4,5,lo-hi+8);
+ ctx.fillRect(x+s.w-1,hi-4,5,lo-hi+8);
+}
  for(const f of state.floors){const y=sy(f.y);if(y<-50||y>state.h+50)continue;ctx.fillStyle="#a08a70";ctx.font="10px ui-monospace";ctx.fillText("ЭТАЖ "+(f.id+1),12,y-15);}
 }
-function drawPlayer(){const x=player.x-state.cameraX,y=sy(player.y);ctx.save();ctx.translate(x+player.w/2,y+player.h/2);ctx.scale(player.face,1);ctx.fillStyle="rgba(0,0,0,.5)";ctx.beginPath();ctx.ellipse(0,player.h/2+2,18,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#171b25";ctx.beginPath();ctx.moveTo(-12,-7);ctx.lineTo(-10,-24);ctx.lineTo(-7,-31);ctx.lineTo(8,-31);ctx.lineTo(13,-18);ctx.lineTo(12,23);ctx.lineTo(-13,23);ctx.closePath();ctx.fill();ctx.fillStyle="#a9a4a0";ctx.beginPath();ctx.arc(0,-38,11,0,Math.PI*2);ctx.fill();ctx.fillStyle="#24242b";ctx.fillRect(-10,-48,20,7);ctx.fillStyle="#090b10";ctx.fillRect(-9,22,8,9);ctx.fillRect(3,22,8,9);ctx.restore();}
-function flashlightTarget(){return state.mouse.active?{x:state.mouse.x,y:state.mouse.y}:{x:player.x-state.cameraX+player.face*260,y:sy(player.y)+player.h*.25};}
-function drawLight(){const px=player.x-state.cameraX+player.w/2,py=sy(player.y)+player.h*.34,t=flashlightTarget(),dx=t.x-px,dy=t.y-py,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;ctx.save();ctx.globalCompositeOperation="screen";const cone=ctx.createRadialGradient(px,py,8,px,py,390);cone.addColorStop(0,"rgba(255,235,190,.25)");cone.addColorStop(.55,"rgba(180,190,210,.10)");cone.addColorStop(1,"rgba(120,140,175,0)");ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,390,Math.atan2(uy,ux)-.32,Math.atan2(uy,ux)+.32);ctx.closePath();ctx.fill();ctx.restore();ctx.save();ctx.globalCompositeOperation="multiply";const d=ctx.createRadialGradient(px,py,35,px,py,Math.max(state.w*.7,500));d.addColorStop(0,"rgba(0,0,0,.04)");d.addColorStop(.48,"rgba(0,0,0,.65)");d.addColorStop(1,"rgba(0,0,0,.96)");ctx.fillStyle=d;ctx.fillRect(0,0,state.w,state.h);ctx.restore();}
-function stairY(s,x){const p=clamp((x-s.x)/s.w,0,1);return s.lowerY-p*(s.lowerY-s.upperY);}
-function surfaceAt(x,oldFeet,newFeet){let best=null;for(const f of state.floors){if(f.segments.some(g=>x>=g.x&&x<=g.x+g.w)&&oldFeet<=f.y+8&&newFeet>=f.y-3)if(!best||f.y<best.y)best={y:f.y,type:"floor"};}return best;}
+function drawPlayer(){const step=player.vx&&player.ground?Math.floor(state.time*7)%2:player.ground?0:1;Sprites.hero(ctx,player.x-state.cameraX+player.w/2,sy(player.y+player.h),player.face,step);}
+function flashlightTarget(){return{x:player.x-state.cameraX+player.face*390,y:sy(player.y)+player.h*.25};}
+function drawLight(){const px=player.x-state.cameraX+player.w/2,py=sy(player.y)+player.h*.34;ctx.save();ctx.globalCompositeOperation="multiply";const darkness=ctx.createRadialGradient(px,py,12,px,py,Math.max(state.w*.9,650));darkness.addColorStop(0,state.flashlightOn?"rgba(0,0,0,.52)":"rgba(0,0,0,1)");darkness.addColorStop(.38,state.flashlightOn?"rgba(0,0,0,.86)":"rgba(0,0,0,1)");darkness.addColorStop(1,"rgba(0,0,0,1)");ctx.fillStyle=darkness;ctx.fillRect(0,0,state.w,state.h);ctx.restore();if(!state.flashlightOn)return;ctx.save();ctx.globalCompositeOperation="screen";const cone=ctx.createRadialGradient(px,py,5,px+player.face*145,py,390);cone.addColorStop(0,"rgba(255,235,190,.48)");cone.addColorStop(.55,"rgba(180,190,210,.17)");cone.addColorStop(1,"rgba(120,140,175,0)");ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,390,player.face>0?-.48:Math.PI-.48,player.face>0?.48:Math.PI+.48);ctx.closePath();ctx.fill();ctx.restore();}
+function stairSurfaceAt(x,feet){for(const s of state.stairs){if(x<s.x-12||x>s.x+s.w+12)continue;const t=clamp((x-s.x)/s.w,0,1),y=s.lowerY-(s.lowerY-s.upperY)*t;if(Math.abs(feet-y)<42)return y;}return null;}
+function surfaceAt(x,oldFeet,newFeet,floorId){const f=state.floors.find(f=>f.id===floorId);return f&&oldFeet<=f.y+8&&newFeet>=f.y?{y:f.y}:null;}
+function onStair(dt){const t=Stairs.walk(player.stair,player.x+player.w/2+player.vx*.6*dt);player.x=t.cx-player.w/2;player.y=t.y-player.h;player.vy=0;player.ground=true;if(t.exit){player.stair=null;player.floor=t.floor;player.y=t.y-player.h;player.vy=0;player.ground=true;Sound.play("ladder");}}
 function nearestInteractable(){const cx=player.x+player.w/2,py=player.y+player.h;let best=null,dist=Infinity;for(const r of state.rooms){if(Math.abs(r.y-py)>35)continue;for(const o of r.objects){const d=Math.abs(o.x-cx);if(d<dist){best={kind:"object",ref:o,room:r,distance:d};dist=d;}}}return best&&dist<62?best:null;}
-function update(dt){if(state.mode!=="playing")return;state.time+=dt;const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");player.vx=state.hidden?0:((right?1:0)-(left?1:0))*player.speed;const oldFeet=player.y+player.h;player.x=clamp(player.x+player.vx*dt,0,state.worldW-player.w);if(player.vx)player.face=Math.sign(player.vx);
- let activeStair=state.stairs.find(q=>q.id===player.stairId);if(activeStair&&(player.x+player.w*.5<activeStair.x-2||player.x+player.w*.5>activeStair.x+activeStair.w+2)){player.stairId=null;activeStair=null;}if(!activeStair){const cx=player.x+player.w*.5,feet=player.y+player.h;for(const q of state.stairs){if(cx>=q.x&&cx<=q.x+q.w&&Math.abs(feet-stairY(q,cx))<34){player.stairId=q.id;activeStair=q;break;}}}
- if(activeStair){player.y=stairY(activeStair,player.x+player.w*.5)-player.h;player.vy=0;player.ground=true;}else{player.vy+=1450*dt;const nextY=player.y+player.vy*dt,newFeet=nextY+player.h;const surface=player.vy>=0?surfaceAt(player.x+player.w*.5,oldFeet,newFeet):null;if(surface){player.y=surface.y-player.h;player.vy=0;player.ground=true;}else{player.y=nextY;player.ground=false;}}
- const r=roomAt();if(state.hideCooldown>0)state.hideCooldown=Math.max(0,state.hideCooldown-dt);if(state.hidden){state.hideTimer+=dt;state.timeLeft+=dt*1.25;if(state.hideTimer>8){state.hidden=false;state.hideCooldown=25;state.sanity=Math.max(0,state.sanity-18);toast("Ты слишком долго прятался. Укрытие больше не безопасно.");}}else state.timeLeft-=dt;
- for(const room of state.rooms){if(room.light&&room.bulb){room.lightTimer-=dt;if(room.lightTimer<=0){room.light=false;room.bulb=false;toast("Лампочка перегорела в комнате «"+room.name+"».");}}}
- if(state.repairTarget){if(keys.has("KeyE")){state.repairProgress+=dt;if(state.repairProgress>=1.8){const rr=state.repairTarget;rr.bulb=true;rr.light=true;rr.lightTimer=35+Math.random()*20;state.repairTarget=null;state.repairProgress=0;toast("Ты заменил лампочку. Свет снова горит.");}}else{state.repairTarget=null;state.repairProgress=0;}}
- updateMonsters(dt);state.nextSpawn-=dt;if(state.nextSpawn<=0){spawnMonster();state.nextSpawn=35+Math.random()*18;}if(state.timeLeft<=0){finishNight(true);return;}if(state.sanity<=0){finishNight(false);return;}
- const tx=clamp(player.x+player.w/2-state.w*.4,0,Math.max(0,state.worldW-state.w));state.cameraX+=(tx-state.cameraX)*Math.min(1,dt*5);const targetY=player.y+player.h/2-state.h*.55;state.cameraY+=(targetY-state.cameraY)*Math.min(1,dt*4);if(r)ui.room.textContent=state.houseName+" · ЭТАЖ "+(r.floor+1)+" · "+r.name;state.near=nearestInteractable();ui.hint.textContent=state.hidden?"Ты прячешься — время идёт назад":state.near?"E — "+state.near.ref.label:"A / D — идти · E — взаимодействовать · Esc — пауза";if(ui.clock)ui.clock.textContent="ДО РАССВЕТА "+formatTime(state.timeLeft)+" · РАССУДОК "+Math.ceil(state.sanity)+"%";}
-function interact(){if(state.mode!=="playing")return;if(state.hidden){state.hidden=false;state.hideTimer=0;state.hideCooldown=25;toast("Ты выбрался из укрытия. Следующее укрытие будет доступно позже.");return;}const t=nearestInteractable();if(!t){const r=roomAt();if(r&&!r.checked){r.checked=true;toast("Ты осмотрел комнату «"+r.name+"». На полу видны свежие царапины.");}else toast("Здесь больше ничего интересного.");return;}const o=t.ref,r=t.room;if(o.type==="switch"){if(!r.bulb){state.repairTarget=r;state.repairProgress=0;toast("Лампочка перегорела. Удерживай E, чтобы заменить её.");}else{r.light=!r.light;if(r.light)r.lightTimer=35+Math.random()*20;toast(r.light?"Старая лампа вспыхнула. Свет ненадолго защитит комнату.":"Ты погасил лампу.");}}else if(o.type==="hide"){if(state.hideCooldown>0){toast("После прошлого укрытия нужно выждать "+Math.ceil(state.hideCooldown)+" сек.");}else{state.hidden=true;state.hideTimer=0;toast("Ты спрятался. В укрытии время идёт назад, но укрытия требуют передышки.");}}else if(o.type==="drawer"){if(!o.used){o.used=true;toast("В ящике лежит старый снимок. На обороте выцарапано: «12».");}else toast("Ящик пуст.");}else{o.used=true;r.checked=true;toast("Записка: «Не открывай дверь, если за ней кто-то дышит»");}}
-function drawMonsters(){for(const m of state.monsters){const x=m.x-state.cameraX,y=sy(m.y);if(x<-80||x>state.w+80)continue;ctx.save();ctx.globalAlpha=.88;ctx.fillStyle="#08090d";ctx.beginPath();ctx.ellipse(x,y-25,17,28,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#b8c2c8";ctx.fillRect(x-8,y-48,4,3);ctx.fillRect(x+5,y-48,4,3);ctx.strokeStyle="#090a0f";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-9,y-5);ctx.lineTo(x-18,y+8);ctx.moveTo(x+9,y-5);ctx.lineTo(x+18,y+8);ctx.stroke();ctx.restore();}}
-function draw(){background();for(const r of state.rooms)drawRoom(r);drawArchitecture();drawMonsters();if(!state.hidden)drawPlayer();if(state.mode!=="menu")drawLight();}
-function formatTime(v){const n=Math.max(0,Math.ceil(v));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
-function finishNight(won){state.mode=won?"won":"lost";state.hidden=false;ui.start.classList.remove("hidden");const h=ui.start.querySelector("h1"),p=ui.start.querySelector(".panel>p:not(.eyebrow)");h.textContent=won?"Рассвет.":"Ночь забрала тебя.";p.textContent=won?"Ты пережил эту ночь. Но дом запомнил твои шаги.":"Рассудок иссяк. Попробуй ещё раз — дом каждый раз меняется.";ui.startBtn.textContent="Начать новую ночь";}
-function spawnMonster(){const floor=floorFor(player.y+player.h).id;const options=state.rooms.filter(r=>r.floor===floor&&Math.abs(r.x+r.w/2-(player.x+player.w/2))>260);if(!options.length)return;options.sort((a,b)=>Math.abs(b.x+b.w/2-player.x)-Math.abs(a.x+a.w/2-player.x));const r=options[Math.floor(Math.random()*Math.min(2,options.length))];state.monsters.push({x:r.x+r.w/2,y:r.y,floor:r.floor,speed:46+Math.random()*24,search:0});toast("Где-то в доме раздался стук. Кто-то вошёл.");}
-function updateMonsters(dt){for(let i=state.monsters.length-1;i>=0;i--){const m=state.monsters[i],currentFloor=floorFor(player.y+player.h).id;if(currentFloor!==m.floor){m.search+=dt;if(m.search>13)state.monsters.splice(i,1);continue;}const target=player.x+player.w/2,dir=Math.sign(target-m.x);m.x+=dir*m.speed*dt;const distance=Math.abs(target-m.x);if(distance<48){if(state.hidden){m.search+=dt;if(m.search>3.5){state.hidden=false;state.hideTimer=0;state.hideCooldown=25;state.sanity=Math.max(0,state.sanity-28);toast("Существо проверило укрытие и нашло тебя!");state.monsters.splice(i,1);}}else{state.timeLeft=Math.max(0,state.timeLeft-28);state.sanity=Math.max(0,state.sanity-24);const r=roomAt();if(r&&r.light){r.light=false;r.bulb=false;}toast("Оно коснулось тебя. Часы отступили назад.");state.monsters.splice(i,1);}}else{const r=state.rooms.find(q=>q.floor===m.floor&&m.x>=q.x&&m.x<q.x+q.w);if(r&&r.light){r.light=false;r.bulb=false;toast("Гость погасил свет в комнате «"+r.name+"» и исчез.");state.monsters.splice(i,1);}}}}
-function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
-window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&!e.repeat){pause();return;}if((e.code==="KeyE"||e.code==="KeyF")&&!e.repeat){interact();}keys.add(e.code);});
-window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("blur",()=>keys.clear());
-canvas.addEventListener("pointerdown",e=>{if(state.mode!=="playing")return;const r=canvas.getBoundingClientRect();state.mouse.x=e.clientX-r.left;state.mouse.y=e.clientY-r.top;state.mouse.active=true;});
-canvas.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&state.mode==="playing"){const r=canvas.getBoundingClientRect();state.mouse.x=e.clientX-r.left;state.mouse.y=e.clientY-r.top;state.mouse.active=true;}});
+function update(dt){if(state.mode!=="playing")return;state.time+=dt;state.hideCooldown=Math.max(0,state.hideCooldown-dt);for(const door of state.doors)door.noiseT=Math.max(0,(door.noiseT||0)-dt);const left=keys.has("ArrowLeft")||keys.has("KeyA"),right=keys.has("ArrowRight")||keys.has("KeyD");player.vx=((right?1:0)-(left?1:0))*player.speed;const oldX=player.x,oldFeet=player.y+player.h;player.x=clamp(player.x+player.vx*dt,0,state.worldW-player.w);if(player.vx)player.face=Math.sign(player.vx);if(player.stair){player.x=oldX;onStair(dt);}else{for(const d of state.doors){if(d.open||d.floor!==player.floor)continue;const was=oldX+player.w/2<d.x;if(was!==(player.x+player.w/2<d.x)||Math.abs(player.x+player.w/2-d.x)<14)player.x=d.x+(was?-14:14)-player.w/2;}
+const cx=player.x+player.w/2,activeFloor=state.floors.find(f=>f.id===player.floor)||floorFor(oldFeet);
+const intentUp=keys.has("ArrowUp")||keys.has("KeyW"),intentDown=keys.has("ArrowDown")||keys.has("KeyS");
+const entry=player.ground?Stairs.findEntry(state.stairs,activeFloor.id,cx,intentUp,intentDown,oldFeet):null;
+if(entry){const stair=entry.stair;player.stair=stair;const landingX=entry.side==="lower"?stair.x:stair.x+stair.w;player.x=landingX-player.w/2;player.y=Stairs.heightAt(stair,landingX)-player.h;player.vy=0;player.ground=true;Sound.play("ladder");toast(entry.side==="lower"?"Лестница: двигайся вправо, чтобы подняться.":"Лестница: двигайся влево, чтобы спуститься.",1500);}
+else{player.vy+=1450*dt;const nextY=player.y+player.vy*dt,newFeet=nextY+player.h;const surface=player.vy>=0?surfaceAt(player.x+player.w*.5,oldFeet,newFeet,activeFloor.id):null;if(surface){player.y=surface.y-player.h;player.vy=0;player.ground=true;}else{player.y=nextY;player.ground=false;}}} const tx=clamp(player.x+player.w/2-state.w*.5,0,Math.max(0,state.worldW-state.w));state.cameraX+=(tx-state.cameraX)*Math.min(1,dt*5);const targetY=player.y+player.h/2-state.h*.5;state.cameraY+=(targetY-state.cameraY)*Math.min(1,dt*4);const r=roomAt();if(r&&state.houseMemory)HouseMemory.enterRoom(state.houseMemory,r.id);if(state.houseMemory){HouseMemory.update(state.houseMemory,dt,state.hidden);state.memoryEffect=state.houseMemory.active;state.memoryProfile=HouseMemory.getBehaviorProfile(state.houseMemory,state.rooms);}if(r)ui.room.textContent=state.houseName+" · ЭТАЖ "+(r.floor+1)+" · "+(state.night.sanity<40&&Math.sin(state.time*1.7)>.4?state.rooms[(r.id+3)%state.rooms.length].name:r.name);const n=state.night;if(state.hidden){Night.rewind(n,dt);}else if(r){for(const t of Night.update(n,dt,r.id,r.light)){toast(t);Sound.play("anomaly");}}const left_=Math.ceil(n.duration-n.time);$("stats").textContent=Math.floor(left_/60)+":"+String(left_%60).padStart(2,"0")+" · рассудок "+Math.ceil(n.sanity)+" · лампочки "+state.bulbs;if(n.result){state.mode="ended";keys.clear();$("endTitle").textContent=n.result==="won"?"Ты дожил до утра":"Рассудок не выдержал";$("endText").textContent="Устранено аномалий: "+n.resolved+" · seed "+state.seed;$("endScreen").classList.remove("hidden");}trackHabits(dt);haunt(dt,r);const falseSignal=Deception.update(state.deception,dt,n.sanity,state.hidden,!!(state.monsters&&state.monsters.active));state.deceptionEffect=falseSignal.active;if(falseSignal.event)Sound.play(falseSignal.event==="steps"?"distantSteps":falseSignal.event==="door"?"falseDoor":"breath",falseSignal.active.side*.88);const mind=Psychology.update(state.psychology,dt,n.sanity,state.hidden);state.hallucination=mind.active;if(mind.event){if(mind.event==="peripheral")Sound.play("whisper",mind.active.side*.75);else if(mind.event==="double")Sound.play("heartbeat");else Sound.play("creak",mind.active.side*.8);}const houseMind=Anomalies.update(state.houseAnomaly,dt,n.sanity,state.hidden,r,state.rooms);state.houseEffect=houseMind.active;if(houseMind.event){toast(houseMind.event,3600);Sound.play(houseMind.active.kind==="mirror"?"whisper":"creak",houseMind.active.kind==="portrait"?-.35:.35);}for(const room of state.rooms){if(room.light&&!room.lampBroken){room.lightTime=(room.lightTime||0)+dt;if(room.lightTime>=65&&!state.lampThreat){state.lampThreat={room:room.id,remaining:2.2};toast("В освещённой комнате кто-то появился. Он идёт к лампе!");Sound.play("anomaly");}}}if(state.lampThreat){state.lampThreat.remaining-=dt;if(state.lampThreat.remaining<=0){const target=state.rooms[state.lampThreat.room];target.light=false;target.lampBroken=true;target.lightTime=0;state.lampThreat=null;toast("Монстр разбил лампу. Нужна новая лампочка из кладовки.");Sound.play("hit");}}state.near=nearestInteractable();const touch=matchMedia("(pointer:coarse)").matches;ui.hint.textContent=player.stair?"A / D — двигаться по лестнице":(touch?(state.near?"ДЕЙСТВИЕ — "+state.near.ref.label:"Подойди к краю лестницы"):(state.near?"E — "+state.near.ref.label:"A / D — идти · у края лестницы продолжай движение · E — действие"));}
+function trackHabits(dt){
+ const h=state.habits,k=Math.min(1,dt/18);
+ h.running+=((player.vx!==0&&player.ground?1:0)-h.running)*k;
+ h.hiding+=((state.hidden?1:0)-h.hiding)*k;
+ h.flashlight+=((state.flashlightOn?1:0)-h.flashlight)*k;
+}
+function haunt(dt,r){if(state.mode!=="playing")return;const n=state.night,cx=player.x+player.w/2,pan=x=>clamp((x-cx)/600,-1,1);if(player.vx&&state.hidden){state.hidden=false;state.hideCooldown=25;toast("Ты покинул укрытие. Следующее укрытие будет доступно через 25 сек.");}const o=Monsters.update(state.monsters,dt,{x:cx,floor:player.floor,room:r,moving:!!player.vx||!player.ground,hidden:state.hidden,flashlightOn:state.flashlightOn,face:player.face,tension:n.tension,doors:state.doors,width:state.worldW,habits:state.habits,memoryProfile:state.memoryProfile}),a=state.monsters.active;n.sanity=Math.max(0,n.sanity-o.drain*dt-o.hit);if(o.hit)Sound.play("hit");for(const t of o.events){toast(t);if(a)Sound.play(a.kind,pan(a.x));}if(player.vx&&player.ground&&(state.stepT-=dt)<0){state.stepT=.33;Sound.play("step");}if((state.creakT-=dt)<0){state.creakT=7+Math.random()*(n.sanity<40?5:16);if(n.sanity<45){Sound.play("heartbeat");Sound.play("whisper",Math.random()*2-1);}else{Sound.play(Math.random()<.35?"creak2":"creak",Math.random()*2-1);}}}
+function drawMonster(){const a=state.monsters&&state.monsters.active;if(!a)return;const x=a.x-state.cameraX,y=sy(state.floors[a.floor].y),t=state.time;if(x<-180||x>state.w+180)return;if(a.kind==="watcher")Sprites.watcher(ctx,x,y);else if(a.kind==="crawler")Sprites.crawler(ctx,x,y,player.x>a.x?1:-1,Math.floor(t*8)%2);else if(a.kind==="stalker")Sprites.stalker(ctx,x,y,t);else{const j=Math.sin(t*3)>.8?Math.sin(t*50)*3:0;Sprites.mimic(ctx,x+j,y);}}
+function hide(){const cx=player.x+player.w/2,level=player.floor;const spot=state.rooms.filter(r=>r.floor===level).flatMap(r=>r.furniture).find(i=>(i.kind==="bed"||i.kind==="shelf")&&Math.abs(i.x-cx)<i.w/2);if(!spot)return false;if(!state.hidden&&state.hideCooldown>0){toast("Нужно подождать "+Math.ceil(state.hideCooldown)+" сек. перед следующим укрытием.");return true;}state.hidden=!state.hidden;if(state.hidden&&state.houseMemory){const room=roomAt();if(room)HouseMemory.recordHide(state.houseMemory,room.id);}if(!state.hidden)state.hideCooldown=25;toast(state.hidden?"Ты затаился.":"Ты выбрался из укрытия.");return true;}
+function interact(){if(state.mode!=="playing")return;Sound.play("interact");const dx=player.x+player.w/2,door=state.doors.find(d=>d.floor===player.floor&&Math.abs(d.x-dx)<40);if(door){door.open=!door.open;door.noiseX=dx;door.noiseT=4.2;Sound.play("door");toast(door.open?"Дверь со скрипом открылась.":"Дверь закрыта. Теперь за ней ничего не слышно.");return;}if(hide())return;const t=nearestInteractable();if(!t){const r=roomAt();if(r&&!r.checked){r.checked=true;toast("Ты осмотрел комнату «"+r.name+"». На полу видны свежие царапины.");}else toast("Здесь больше ничего интересного.");return;}const o=t.ref,r=t.room;if(Night.resolve(state.night,r.id,o.type)){toast("Стало тихо.");return;}if(o.type==="pantry"){if(!o.used){o.used=true;state.bulbs+=2;toast("В кладовке нашлись две запасные лампочки. В запасе: "+state.bulbs+".");}else toast("Запас лампочек иссяк.");}else if(o.type==="switch"){if(r.lampBroken){if(state.bulbs>0){state.bulbs--;r.lampBroken=false;r.light=true;r.lightTime=0;toast("Ты заменил лампочку. Осталось: "+state.bulbs+".");}else toast("Лампа разбита. Нужна лампочка из кладовки.");}else{r.light=!r.light;r.lightTime=r.light?0:(r.lightTime||0);o.used=!o.used;toast(r.light?"Старая лампа вспыхнула жёлтым светом.":"Лампа погасла.");}}else if(o.type==="drawer"){if(!o.used){o.used=true;toast(Lore.drawer(r),6200);}else toast("Ящик пуст.");}else if(o.type==="note"){if(!o.used){o.used=true;state.loreFound++;toast("ЗАПИСЬ №"+state.loreFound+"\n"+Lore.note(r),7200);}else toast("Бумага размокла. Больше ничего не разобрать.");}}
+function drawDoors(){for(const d of state.doors){
+ const x=Math.round(d.x-state.cameraX),y=Math.round(sy(state.floors[d.floor].y));
+ Sprites.door(ctx,x,y-116,d.open);
+}}
+function drawAnomalies(){if(!state.night)return;const t=state.time;for(const a of state.night.active){const r=state.rooms[a.room],x=r.x+r.w*.4-state.cameraX,y=sy(r.y);if(a.type==="flicker"){if(Math.sin(t*23)+Math.sin(t*7)>.6){ctx.fillStyle="rgba(255,220,160,.13)";ctx.fillRect(r.x-state.cameraX,sy(r.ceiling),r.w,170);}}else if(a.type==="rattle"){const o=r.objects.find(o=>o.type==="drawer");ctx.fillStyle="#8a5a45";ctx.fillRect(o.x-state.cameraX-10+Math.sin(t*40)*3,y-38,20,8);}else{ctx.fillStyle="#020204";ctx.beginPath();ctx.ellipse(x,y-45,13,45,0,0,7);ctx.arc(x,y-98,11,0,7);ctx.fill();ctx.fillStyle="#cfd6e6";ctx.fillRect(x-5,y-100,2,2);ctx.fillRect(x+4,y-100,2,2);}}}
+function drawDeception(){
+ const a=state.deceptionEffect;if(!a||state.mode!=="playing"||state.hidden||a.kind!=="breath")return;
+ const x=a.side<0?18:state.w-18,y=state.h*.56+Math.sin(state.time*2.7)*7;
+ const alpha=a.intensity*Math.min(1,a.remaining/.45);
+ ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle="rgba(180,190,205,.7)";ctx.lineWidth=1;
+ for(let i=0;i<4;i++){const drift=Math.sin(state.time*1.7+i*.8)*9;ctx.beginPath();ctx.moveTo(x,y+i*7);ctx.quadraticCurveTo(x+a.side*(18+drift),y-13+i*7,x+a.side*(4+drift),y-22+i*7);ctx.stroke();}
+ ctx.restore();
+}
+function drawPsychology(){
+ const a=state.hallucination;if(!a||state.mode!=="playing")return;
+ const fade=Math.min(1,a.remaining/.45,a.duration?1:0),alpha=a.intensity*clamp(fade,0,1);
+ const x=a.kind==="double"?(player.x-state.cameraX+player.w/2+a.side*62):(a.side<0?34:state.w-34);
+ const floorY=sy(state.floors[player.floor].y);
+ const y=a.kind==="double"?floorY:clamp(floorY-state.h*.12,90,state.h-34);
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#030409";
+ if(a.kind==="shadow"){
+  ctx.beginPath();ctx.ellipse(x,y-48,9,38,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(x,y-91,9,0,Math.PI*2);ctx.fill();
+ }else{
+  const w=a.kind==="double"?13:10,h=a.kind==="double"?52:43;
+  ctx.fillRect(Math.round(x-w/2),Math.round(y-h),w,h);
+  ctx.fillRect(Math.round(x-w/2-3),Math.round(y-h+5),w+6,5);
+  ctx.beginPath();ctx.arc(x,y-h-7,a.kind==="double"?9:7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="rgba(170,185,205,.55)";
+  ctx.fillRect(Math.round(x-4),Math.round(y-h-9),2,2);
+  ctx.fillRect(Math.round(x+2),Math.round(y-h-9),2,2);
+ }
+ ctx.restore();
+}
+function drawHouseAnomaly(){
+ const a=state.houseEffect;if(!a||state.mode!=="playing"||state.hidden)return;
+ const r=state.rooms.find(room=>room.id===a.roomId);if(!r)return;
+ const x=Math.round(r.x-state.cameraX+r.w*.24),top=Math.round(sy(r.ceiling)+48);
+ if(x<-60||x>state.w+60||top<-60||top>state.h+80)return;
+ const fade=Math.min(1,a.remaining/.55),pulse=.72+.28*Math.sin(state.time*7+a.phase);
+ ctx.save();ctx.globalAlpha=a.intensity*fade*pulse;
+ if(a.kind==="portrait"){
+  ctx.fillStyle="#080a10";ctx.fillRect(x+10,top+14,4,3);ctx.fillRect(x+22,top+14,4,3);
+  ctx.fillStyle="#d8d5c8";ctx.fillRect(x+11,top+15,2,2);ctx.fillRect(x+23,top+15,2,2);
+  ctx.fillStyle="#090a0f";ctx.fillRect(x+12,top+15,1,2);ctx.fillRect(x+24,top+15,1,2);
+ }else if(a.kind==="mirror"){
+  ctx.fillStyle="rgba(2,4,9,.78)";ctx.fillRect(x+13,top+10,9,23);
+  ctx.fillRect(x+10,top+16,15,4);ctx.fillRect(x+12,top+30,3,7);ctx.fillRect(x+20,top+30,3,7);
+  ctx.fillStyle="rgba(183,195,205,.55)";ctx.fillRect(x+15,top+8,5,2);
+ }else{
+  const angle=-state.time*1.7+a.phase;
+  ctx.strokeStyle="#17151a";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+18,top+17);ctx.lineTo(x+18+Math.cos(angle)*9,top+17+Math.sin(angle)*9);ctx.stroke();
+  ctx.fillStyle="#d4c2a0";ctx.fillRect(x+16,top+15,4,4);
+  ctx.fillStyle="rgba(160,25,25,.75)";ctx.fillRect(x+17,top+5,2,2);
+ }
+ ctx.restore();
+}
+function drawMemory(){
+ const a=state.memoryEffect;if(!a||state.mode!=="playing"||state.hidden)return;
+ const r=state.rooms.find(room=>room.id===a.roomId);if(!r)return;
+ const x=r.x-state.cameraX,top=sy(r.ceiling),floor=sy(r.y);
+ if(x+r.w<0||x>state.w||top>state.h||floor<0)return;
+ const fade=Math.min(1,a.remaining/.8),pulse=.72+.28*Math.sin(state.time*2.1+a.phase);
+ ctx.save();ctx.globalAlpha=a.intensity*fade*pulse;
+ if(a.kind==="afterimage"){
+  const px=x+r.w*.72,py=floor-8;
+  ctx.fillStyle="#05070c";ctx.fillRect(px-5,py-48,10,37);ctx.fillRect(px-7,py-55,14,9);
+  ctx.fillStyle="rgba(190,198,210,.48)";ctx.fillRect(px-3,py-51,2,2);ctx.fillRect(px+2,py-51,2,2);
+  ctx.fillStyle="rgba(5,7,12,.5)";ctx.fillRect(px-13,py-3,26,2);
+ }else if(a.kind==="misplaced"){
+  const furniture=r.furniture.length?r.furniture[Math.abs(a.phase|0)%r.furniture.length]:null;
+  const px=furniture?furniture.x-state.cameraX:x+r.w*.72;
+  ctx.fillStyle="rgba(5,7,12,.62)";ctx.fillRect(px-12,floor-12,24,3);
+  ctx.fillRect(px-7,floor-17,2,2);ctx.fillRect(px+5,floor-19,2,2);
+  ctx.fillStyle="rgba(185,171,145,.4)";ctx.fillRect(px-2,floor-14,4,1);
+ }else{
+  const px=x+r.w*.5,py=top+105;
+  ctx.strokeStyle="rgba(176,190,204,.42)";ctx.lineWidth=1;
+  for(let i=0;i<3;i++){const drift=Math.sin(state.time*1.3+i+a.phase)*5;ctx.beginPath();ctx.moveTo(px-9+drift,py+i*8);ctx.quadraticCurveTo(px+13-drift,py-8+i*8,px+5+drift,py-17+i*8);ctx.stroke();}
+ }
+ ctx.restore();
+}
+function drawLampGlows(){ctx.save();ctx.globalCompositeOperation="screen";for(const room of state.rooms){if(!room.light||room.lampBroken)continue;const x=room.x-state.cameraX+room.w*.5,y=sy(room.ceiling)+80;const radius=Math.min(250,room.w*.55);const glow=ctx.createRadialGradient(x,y,5,x,y,radius);glow.addColorStop(0,"rgba(255,205,125,.30)");glow.addColorStop(.55,"rgba(255,180,95,.12)");glow.addColorStop(1,"rgba(255,160,80,0)");ctx.fillStyle=glow;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);}ctx.restore();}
+function drawAtmosphere(){
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<42;i++){
+  const px=(i*173+Math.sin(state.time*.22+i)*19)%state.w;
+  const py=(i*83+state.time*(5+i%4))%state.h;
+  const alpha=.035+((i*7)%5)*.012;
+  ctx.fillStyle="rgba(207,197,173,"+alpha+")";ctx.fillRect(px,py,1+(i%3===0?1:0),1);
+ }
+ ctx.restore();
+ const v=ctx.createRadialGradient(state.w*.5,state.h*.48,state.h*.18,state.w*.5,state.h*.48,Math.max(state.w,state.h)*.76);
+ v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(.72,"rgba(0,0,0,.12)");v.addColorStop(1,"rgba(0,0,0,.62)");
+ ctx.fillStyle=v;ctx.fillRect(0,0,state.w,state.h);
+ ctx.fillStyle="rgba(150,165,190,.025)";
+ for(let y=0;y<state.h;y+=4)ctx.fillRect(0,y,state.w,1);
+}
+function drawMenuFigure(){
+ if(state.mode!=="menu")return;
+ const t=(performance.now()||0)*.001;
+ const x=state.w*.82,y=state.h*.88;
+ ctx.save();ctx.globalAlpha=.72;
+ Sprites.stalker(ctx,x+Math.sin(t*.7)*3,y,t);
+ ctx.restore();
+ ctx.save();ctx.globalCompositeOperation="screen";
+ ctx.globalAlpha=.2+.08*Math.sin(t*2);
+ ctx.fillStyle="#c7d4e4";ctx.fillRect(x-13,y-87,5,3);ctx.fillRect(x+8,y-87,5,3);
+ ctx.restore();
+}
+function draw(){background();ctx.save();ctx.translate(state.w*.5,state.h*.5);ctx.scale(1.28,1.28);ctx.translate(-state.w*.5,-state.h*.5);for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();drawMenuFigure();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawAnomalies();drawHouseAnomaly();drawMemory();drawMonster();if(state.lampThreat){const rr=state.rooms[state.lampThreat.room];Sprites.watcher(ctx,rr.x+rr.w*.5-state.cameraX,sy(rr.y));}drawLight();drawLampGlows();drawDeception();drawPsychology();}ctx.restore();drawAtmosphere();}
+function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();displayCtx.setTransform(1,0,0,1,0,0);displayCtx.imageSmoothingEnabled=false;displayCtx.clearRect(0,0,canvas.width,canvas.height);displayCtx.drawImage(renderCanvas,0,0,canvas.width,canvas.height);if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
+window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&!e.repeat){pause();return;}if(e.code==="KeyE"&&!e.repeat){interact();return;}keys.add(e.code);});
+window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&state.mode==="playing"){state.flashlightOn=!state.flashlightOn;toast(state.flashlightOn?"Фонарик включён.":"Фонарик выключен. В темноте тебя труднее заметить.");}});window.addEventListener("blur",()=>{keys.clear();if(state.mode==="playing")pause();});
+
 ["selectstart","contextmenu","dragstart"].forEach(t=>ui.touch.addEventListener(t,e=>e.preventDefault()));
 ui.touch.querySelectorAll("[data-key]").forEach(b=>{const code=b.dataset.key,down=e=>{e.preventDefault();if(b.setPointerCapture&&e.pointerId!==undefined){try{b.setPointerCapture(e.pointerId);}catch(_){}}keys.add(code);},up=e=>{e.preventDefault();keys.delete(code);};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("lostpointercapture",up);b.addEventListener("pointerleave",up);});
 ui.touch.querySelector('[data-action="inspect"]').addEventListener("pointerdown",e=>{e.preventDefault();interact();});
-ui.startBtn.addEventListener("click",start);ui.pauseBtn.addEventListener("click",pause);ui.resume.addEventListener("click",resume);ui.restart.addEventListener("click",start);window.addEventListener("resize",resize);
+$("againButton").addEventListener("click",()=>{$("endScreen").classList.add("hidden");ui.start.classList.remove("hidden");state.mode="menu";});ui.startBtn.addEventListener("click",start);ui.pauseBtn.addEventListener("click",pause);ui.resume.addEventListener("click",resume);ui.restart.addEventListener("click",start);window.addEventListener("resize",resize);
 resize();const b=buildHouse(12345);state.floors=b.floors;state.stairs=b.stairs;state.rooms=b.rooms;state.worldW=b.width;player.y=state.floors[0].y-player.h;state.cameraY=state.floors[1].y-state.h*.58;ui.hint.style.display="none";requestAnimationFrame(t=>{state.last=t;frame(t);});
 })();
