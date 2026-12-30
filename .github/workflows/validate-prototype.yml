@@ -22,6 +22,7 @@ jobs:
           node --check src/generator.js
           node --check src/night.js
           node --check src/monsters.js
+          node --check src/psychology.js
           node --check src/audio.js
           node --check src/sprites.js
           node --check src/stairs.js
