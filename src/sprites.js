@@ -265,12 +265,114 @@ function furnitureArt(kind){
   for(let x=3;x<w-3;x+=7){px(x,h-3,"#a58a70");if(x%2)px(x,Math.max(1,h-8),"#28212a");}
  });
 }
+
+function detailedArt(kind){
+ const key="detailed-"+kind;
+ return canvas(key,56,72,g=>{
+  g.imageSmoothingEnabled=false;
+  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const p=(x,y,c)=>r(x,y,1,1,c);
+  const poly=(pts,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill();};
+  const e=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill();};
+  if(kind==="hero"){
+   // Hair, ears and a tired, readable face.
+   poly([[19,7],[23,3],[34,3],[39,8],[40,18],[37,25],[34,28],[20,27],[16,21],[16,12]],"#11131b");
+   r(20,11,16,15,"#b77f68");r(22,12,12,12,"#e0b39a");r(18,15,3,6,"#9d6f62");r(35,15,3,6,"#9d6f62");
+   poly([[17,13],[18,6],[24,3],[34,4],[40,10],[36,9],[32,7],[28,9],[22,8]],"#171923");
+   r(22,16,4,2,"#29212a");r(31,16,4,2,"#29212a");p(24,16,"#f0e5c9");p(33,16,"#f0e5c9");
+   r(27,20,3,1,"#8d514f");r(24,24,9,1,"#8f5554");r(25,25,7,1,"#f0cbb0");
+   r(25,27,7,4,"#9d6f62");
+   // Heavy coat, scarf and layered shoulders.
+   poly([[17,30],[23,28],[34,28],[40,31],[45,39],[43,60],[37,65],[18,65],[12,59],[11,39]],"#202a32");
+   poly([[17,31],[23,29],[27,34],[25,51],[18,60],[12,57],[13,40]],"#405875");
+   poly([[34,29],[40,32],[44,40],[43,58],[37,63],[31,51],[32,35]],"#28384d");
+   poly([[23,29],[29,34],[34,29],[37,36],[32,43],[26,43],[20,36]],"#765047");
+   poly([[25,35],[30,39],[34,35],[32,51],[28,56],[24,49]],"#b17b4e");
+   r(27,43,2,2,"#d1b995");r(29,50,2,2,"#d1b995");
+   // Sleeves, hands and trousers.
+   poly([[13,35],[18,33],[21,40],[18,53],[13,55],[10,51]],"#28384d");
+   poly([[39,34],[44,37],[47,50],[43,55],[39,51],[37,42]],"#202a32");
+   r(11,51,6,5,"#b77f68");r(40,50,6,5,"#b77f68");
+   poly([[19,61],[27,61],[27,68],[23,70],[17,69]],"#171923");
+   poly([[31,61],[38,60],[40,68],[37,70],[31,69]],"#171923");
+   r(14,68,11,3,"#08090e");r(31,68,11,3,"#08090e");
+   // Stitching, wet highlights and coat wear.
+   for(let y=39;y<59;y+=5)p(18,y,"#9aafbd");
+   for(let y=42;y<59;y+=6)p(38,y,"#607b9c");
+   r(21,57,3,1,"#d1b995");r(34,58,2,1,"#d1b995");p(16,34,"#9aafbd");
+  }else if(kind==="watcher"){
+   // A hovering shroud with an unmistakably human, hollow face.
+   poly([[28,2],[38,7],[45,18],[43,31],[50,44],[44,56],[36,61],[20,60],[11,52],[7,42],[13,31],[10,18],[18,7]],"#08090e");
+   poly([[28,5],[37,10],[41,20],[39,32],[45,44],[37,55],[27,58],[16,52],[12,42],[18,31],[15,19],[21,10]],"#171923");
+   poly([[20,15],[26,11],[35,14],[38,22],[34,30],[22,30],[17,23]],"#282936");
+   r(19,20,7,4,"#f0e5c9");r(30,20,7,4,"#f0e5c9");
+   r(22,21,3,3,"#8f393e");r(32,21,3,3,"#8f393e");
+   r(24,31,9,2,"#08090e");r(26,33,5,3,"#08090e");
+   poly([[10,34],[18,38],[14,54],[7,59],[3,52]],"#11151d");
+   poly([[41,34],[48,38],[53,51],[47,59],[41,53]],"#11151d");
+   for(let i=0;i<8;i++){const x=12+i*5;p(x,45+(i%3)*4,i%2?"#282936":"#3d414d");}
+   r(20,57,16,2,"#626574");p(27,63,"#9aafbd");p(30,66,"#626574");
+  }else if(kind==="crawler"){
+   // Low, many-jointed body; rib cage, hooked legs and wet mouth.
+   poly([[7,14],[12,7],[23,5],[31,8],[39,6],[49,11],[53,18],[47,23],[34,24],[22,22],[12,24],[4,20]],"#08090e");
+   poly([[12,12],[18,8],[29,9],[35,12],[45,10],[49,16],[44,20],[33,19],[25,22],[15,20],[9,18]],"#282936");
+   r(17,11,22,3,"#626574");r(20,14,18,3,"#3d414d");r(24,17,11,3,"#171923");
+   for(let i=0;i<5;i++){r(18+i*5,10,2,9,i%2?"#626574":"#3d414d");p(19+i*5,12,"#9aafbd");}
+   // Head and broken teeth.
+   poly([[43,10],[51,9],[55,14],[53,21],[46,23],[41,19]],"#171923");
+   r(47,13,6,3,"#8f393e");r(48,14,1,2,"#f0e5c9");r(52,14,1,2,"#f0e5c9");
+   // Spindly legs in two different gait poses.
+   poly([[13,18],[17,20],[12,25],[6,27],[3,25],[8,22]],"#171923");
+   poly([[24,19],[28,22],[24,27],[19,27],[18,25]],"#282936");
+   poly([[35,18],[39,21],[43,25],[51,26],[54,29],[45,29],[38,26]],"#171923");
+   poly([[17,20],[20,23],[15,27],[10,28],[8,26]],"#3d414d");
+   for(let x=6;x<52;x+=7)p(x,25,"#626574");
+   p(47,12,"#f1d99b");p(52,12,"#f1d99b");
+  }else if(kind==="stalker"){
+   // Tall, unnaturally narrow silhouette with elongated fingers.
+   poly([[23,3],[31,1],[39,6],[42,15],[39,24],[34,29],[37,39],[45,49],[49,63],[43,67],[37,56],[32,47],[31,66],[27,71],[21,68],[23,48],[18,58],[13,67],[7,65],[12,49],[20,37],[19,29],[13,23],[12,12],[16,5]],"#08090e");
+   poly([[23,5],[31,4],[37,9],[38,17],[34,24],[28,27],[20,23],[16,16],[18,9]],"#171923");
+   r(19,12,7,3,"#f0e5c9");r(30,12,7,3,"#f0e5c9");
+   r(21,13,3,2,"#8f393e");r(32,13,3,2,"#8f393e");
+   poly([[23,20],[31,20],[34,24],[29,27],[23,25]],"#08090e");
+   poly([[20,29],[28,26],[36,30],[34,43],[31,53],[23,52],[19,42]],"#202a32");
+   poly([[19,32],[14,39],[10,49],[6,55],[3,53],[7,43],[11,34],[17,29]],"#171923");
+   poly([[36,31],[41,38],[45,48],[52,54],[50,58],[43,55],[38,47],[33,40]],"#171923");
+   for(let i=0;i<4;i++){p(4+i,55+i,"#626574");p(49+i,57-i,"#626574");}
+   r(24,33,2,13,"#3d414d");r(30,35,2,12,"#3d414d");
+   poly([[22,50],[28,50],[27,65],[23,68],[19,65]],"#11151d");
+   poly([[30,50],[35,49],[40,64],[37,68],[32,65]],"#11151d");
+   p(25,58,"#626574");p(34,59,"#626574");
+  }else if(kind==="mimic"){
+   // A familiar piece of furniture splitting open into a wet, tooth-lined maw.
+   poly([[8,9],[17,4],[38,4],[48,10],[51,25],[45,38],[36,43],[18,41],[8,33],[4,21]],"#171923");
+   poly([[12,11],[19,7],[37,7],[45,12],[47,25],[40,35],[28,39],[15,34],[9,25]],"#765047");
+   r(16,12,25,4,"#b17b4e");r(14,17,29,3,"#49352f");
+   // Eyes embedded in the wood grain.
+   r(16,15,7,4,"#08090e");r(33,15,7,4,"#08090e");
+   r(18,16,3,2,"#f1d99b");r(35,16,3,2,"#f1d99b");
+   // Mouth opens down the center, with teeth and a tongue.
+   poly([[13,23],[22,20],[32,22],[43,20],[40,32],[32,37],[21,34]],"#08090e");
+   for(let x=17;x<40;x+=5)poly([[x,22],[x+3,22],[x+2,27]],"#f0e5c9");
+   for(let x=19;x<39;x+=6)poly([[x,32],[x+3,28],[x+4,33]],"#d3d0c4");
+   poly([[25,27],[30,28],[33,36],[29,39],[25,34]],"#8f393e");
+   // Splintered limbs.
+   poly([[10,29],[15,34],[12,44],[7,47],[5,42]],"#49352f");
+   poly([[42,28],[47,33],[52,42],[48,47],[43,39]],"#49352f");
+   for(let x=13;x<44;x+=6)p(x,9,"#d2a16a");
+   r(18,39,20,2,"#282936");
+  }
+ });
+}
+function shadow(ctx,x,y,w,alpha=.32){
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle="#000";ctx.beginPath();ctx.ellipse(x,y-2,w,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+}
 const api={
- hero(ctx,x,y,face,step){blit(ctx,rows("hero-"+step,step?HERO2:HERO),x,y,face<0,2.5);},
- watcher(ctx,x,y){blit(ctx,rows("watcher",WATCHER),x,y+Math.sin((root.performance?root.performance.now():0)*.0017)*2);ctx.save();ctx.globalAlpha=.72;ctx.fillStyle="#f1d99b";ctx.fillRect(Math.round(x-15),Math.round(y-77),4,3);ctx.fillRect(Math.round(x+10),Math.round(y-77),4,3);ctx.restore();},
- crawler(ctx,x,y,face,step){const img=rows("crawler",CRAWLER);blit(ctx,img,x,y+(step%2?2:0),face<0,3.7);},
- stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*3,y+Math.sin(phase*2.2)*1.5, false,3.8);},
- mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y+Math.sin((root.performance?root.performance.now():0)*.002)*1.5,false,3.8);},
+ hero(ctx,x,y,face,step){shadow(ctx,x,y,20,.36);const img=detailedArt("hero");blit(ctx,img,x,y,face<0,1.08);if(step){ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#9aafbd";ctx.fillRect(Math.round(x-8),Math.round(y-35),3,9);ctx.restore();}},
+ watcher(ctx,x,y){const bob=Math.sin((root.performance?root.performance.now():0)*.0017)*3;ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#a9b5c9";ctx.beginPath();ctx.ellipse(x,y-3,31,7,0,0,Math.PI*2);ctx.fill();ctx.restore();blit(ctx,detailedArt("watcher"),x,y+ bob, false,1.48);},
+ crawler(ctx,x,y,face,step){shadow(ctx,x,y,34,.5);blit(ctx,detailedArt("crawler"),x,y+(step%2?2:0),face<0,1.95);}
+ stalker(ctx,x,y,phase=0){shadow(ctx,x,y,25,.48);ctx.save();ctx.globalAlpha=.18;ctx.fillStyle="#8795ad";ctx.beginPath();ctx.ellipse(x,y-48,32,55,0,0,Math.PI*2);ctx.fill();ctx.restore();blit(ctx,detailedArt("stalker"),x+Math.sin(phase*1.7)*2,y+Math.sin(phase*2.2)*1.5,false,1.38);},
+ mimic(ctx,x,y){shadow(ctx,x,y,28,.42);blit(ctx,detailedArt("mimic"),x,y+Math.sin((root.performance?root.performance.now():0)*.002)*1.5,false,1.48);},
  wall(ctx,x,y,w,h,variant=0){
   const tile=canvas("wallpaper-"+(variant%4),48,48,g=>{
    const rect=(a,b,ww,hh,col)=>{g.fillStyle=col;g.fillRect(a,b,ww,hh);};
