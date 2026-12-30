@@ -25,5 +25,6 @@
  ];
  function note(room){const list=NOTES[room.kind]||NOTES.hall;return list[(room.id*3+room.floor)%list.length];}
  function drawer(room){return DRAWERS[(room.id*5+room.floor)%DRAWERS.length];}
- return{note,drawer,NOTES,DRAWERS};
+ const api={note,drawer,NOTES,DRAWERS};
+ if(typeof module!=="undefined")module.exports=api;else root.Lore=api;
 })(this);
