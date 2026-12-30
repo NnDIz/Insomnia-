@@ -86,3 +86,20 @@ test("наблюдатель усиливает давление в комнат
  const remembered=M.update(marked,.1,player({room:{id:4,x:0,w:900}})).drain;
  assert.ok(remembered>ordinary);
 });
+
+test("наблюдатель выбирает привычное укрытие как точку появления",()=>{
+ const m=M.createMonsters(createRng(31),5);m.wait=0;
+ const memoryProfile={hideRoom:{id:8,floor:0,x:0,w:300,hides:4,visits:7}};
+ M.update(m,.1,player({x:500,room:{id:2,x:300,w:600},memoryProfile}));
+ assert.strictEqual(m.active.kind,"watcher");
+ assert.strictEqual(m.active.targetRoomId,8);
+ assert.ok(m.active.x<300);
+});
+test("ползущий подаёт отдельный сигнал, когда продолжает идти на звук после остановки",()=>{
+ const m=spawn("crawler",700);
+ M.update(m,.5,player({moving:true,habits:{running:1}}));
+ const out=M.update(m,.2,player({moving:false,habits:{running:1}}));
+ assert.ok(out.events.some(e=>e.includes("не стих")));
+ const again=M.update(m,.2,player({moving:false,habits:{running:1}}));
+ assert.strictEqual(again.events.length,0);
+});
