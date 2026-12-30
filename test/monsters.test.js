@@ -31,3 +31,35 @@ test("ползущий слышит шаги в темноте, но не нах
   const out = M.update(hidden, .5, player({ moving: true, hidden: true, flashlightOn: false }));
   assert.strictEqual(out.hit, 0);
 });
+
+test("стиль игрока влияет на выбор следующего существа", () => {
+  const count = habits => {
+    const out = Object.fromEntries(M.KINDS.map(k => [k, 0]));
+    for (let seed = 1; seed <= 600; seed++) out[M.chooseKind(createRng(seed), null, habits)]++;
+    return out;
+  };
+  const neutral = count({});
+  const runner = count({ running: 1 });
+  const hider = count({ hiding: 1 });
+  const lampUser = count({ flashlight: 1 });
+  assert.ok(runner.crawler > neutral.crawler * 1.7);
+  assert.ok(hider.watcher > neutral.watcher * 1.7);
+  assert.ok(lampUser.mimic > neutral.mimic * 1.7);
+});
+test("адаптация ограничена диапазоном и не повторяет существо подряд", () => {
+  const rng = createRng(42);
+  for (let i = 0; i < 80; i++) {
+    const kind = M.chooseKind(rng, "crawler", { running: 50, hiding: -4, flashlight: 2 });
+    assert.ok(M.KINDS.includes(kind));
+    assert.notStrictEqual(kind, "crawler");
+  }
+});
+test("ползущий быстрее реагирует на постоянный бег, но не проходит через укрытие", () => {
+  const slow = spawn("crawler", 700), fast = spawn("crawler", 700);
+  M.update(slow, .5, player({ moving: true, habits: { running: 0 } }));
+  M.update(fast, .5, player({ moving: true, habits: { running: 1 } }));
+  assert.ok(fast.active.x < slow.active.x);
+  const hidden = spawn("crawler", 700);
+  const out = M.update(hidden, .5, player({ moving: true, hidden: true, habits: { running: 1 } }));
+  assert.strictEqual(out.hit, 0);
+});
