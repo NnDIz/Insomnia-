@@ -99,60 +99,19 @@ function drawRoom(r){
  // Objects are drawn as little pixel props, not generic flat rectangles.
  for(const o of r.objects){
   const ox=Math.round(o.x-state.cameraX);if(ox<x-20||ox>x+r.w+20)continue;
-  if(o.type==="switch"){
-   ctx.fillStyle="#171923";ctx.fillRect(ox-7,y-56,14,22);
-   ctx.fillStyle="#a5a2a0";ctx.fillRect(ox-5,y-54,10,18);
-   ctx.fillStyle=r.light?"#e9c77d":"#454957";ctx.fillRect(ox-2,y-50,4,9);
-   ctx.fillStyle="#d8c7a2";ctx.fillRect(ox-1,y-57,2,2);
-  }else if(o.type==="drawer"){
-   ctx.fillStyle="#30231f";ctx.fillRect(ox-12,y-39,24,30);
-   ctx.fillStyle="#80563d";ctx.fillRect(ox-10,y-37,20,25);
-   ctx.fillStyle="#b18a62";ctx.fillRect(ox-8,y-34,16,2);ctx.fillRect(ox-8,y-23,16,2);
-   ctx.fillStyle="#d2b17b";ctx.fillRect(ox-2,y-30,4,3);
-   if(o.used){ctx.fillStyle="#14151b";ctx.fillRect(ox-10,y-11,20,3);}
-  }else{
-   ctx.fillStyle="#c6bda8";ctx.fillRect(ox-9,y-38,18,27);
-   ctx.fillStyle="#746b62";ctx.fillRect(ox-6,y-34,12,2);
-   ctx.fillStyle="#b49a77";ctx.fillRect(ox-6,y-26,3,2);
-  }
-  if(o.used){ctx.fillStyle="#e5d7b8";ctx.fillRect(ox+11,y-42,3,3);}
+  Sprites.object(ctx,o.type,ox,y,o.used);
  }
  // Old ceiling moulding and exposed wiring.
  ctx.fillStyle="#171820";ctx.fillRect(x,top+3,r.w,3);
  ctx.fillStyle="rgba(156,132,105,.24)";ctx.fillRect(x,top+6,r.w,1);
  ctx.fillStyle="#171820";ctx.fillRect(x+r.w*.12,top+10,r.w*.76,2);
  ctx.fillStyle="rgba(130,113,91,.38)";ctx.fillRect(x+r.w*.12,top+12,r.w*.76,1);
- // Every room has its own wall object: portrait, tarnished mirror or stopped clock.
- const frameX=Math.round(x+r.w*.24),frameY=Math.round(top+48);
- if(r.id%3===0){
-  ctx.fillStyle="#14151c";ctx.fillRect(frameX-3,frameY-3,42,49);
-  ctx.fillStyle="#826b53";ctx.fillRect(frameX,frameY,36,43);
-  ctx.fillStyle="#25303b";ctx.fillRect(frameX+4,frameY+4,28,35);
-  ctx.fillStyle="#6e777c";ctx.fillRect(frameX+8,frameY+8,8,8);
-  ctx.fillStyle="#303744";ctx.fillRect(frameX+6,frameY+21,24,13);
-  ctx.fillStyle="#151923";ctx.fillRect(frameX+18,frameY+15,7,15);
-  ctx.fillStyle="#d0b38b";ctx.fillRect(frameX+16,frameY+4,3,2);
- }else if(r.id%3===1){
-  ctx.fillStyle="#171820";ctx.fillRect(frameX-4,frameY-4,43,49);
-  ctx.fillStyle="#78644f";ctx.fillRect(frameX,frameY,35,41);
-  ctx.fillStyle="#101722";ctx.fillRect(frameX+4,frameY+4,27,33);
-  ctx.fillStyle="rgba(173,194,204,.42)";ctx.fillRect(frameX+7,frameY+7,4,23);
-  ctx.fillStyle="rgba(173,194,204,.20)";ctx.fillRect(frameX+13,frameY+6,13,2);
-  ctx.fillStyle="#c1a77e";ctx.fillRect(frameX+2,frameY+2,31,1);
- }else{
-  ctx.fillStyle="#171820";ctx.fillRect(frameX+3,frameY+1,31,31);
-  ctx.fillStyle="#8d795f";ctx.fillRect(frameX+5,frameY+3,27,27);
-  ctx.fillStyle="#24242a";ctx.fillRect(frameX+8,frameY+6,21,21);
-  ctx.fillStyle="#d4c3a1";ctx.fillRect(frameX+18,frameY+8,1,9);
-  ctx.fillRect(frameX+18,frameY+17,7,1);
-  ctx.fillStyle="#a08b6c";ctx.fillRect(frameX+17,frameY+4,3,2);
- }
+ // Авторские пиксельные настенные образы: семейный портрет, зеркало, остановившиеся часы.
+ const frameX=Math.round(x+r.w*.24),frameY=Math.round(top+47);
+ Sprites.wallProp(ctx,r.id%3===0?"portrait":r.id%3===1?"mirror":"clock",frameX,frameY);
  // A small ceiling pendant makes the rooms feel inhabited, even when unlit.
  const lampX=Math.round(x+r.w*.5),lampY=top+20;
- ctx.fillStyle="#14151c";ctx.fillRect(lampX-1,top+3,2,13);
- ctx.fillStyle="#665440";ctx.fillRect(lampX-9,lampY+12,18,3);
- ctx.fillStyle="#a18a69";ctx.fillRect(lampX-6,lampY+15,12,4);
- ctx.fillStyle=r.light?"#e7c98b":"#37323a";ctx.fillRect(lampX-3,lampY+19,6,2);
+ Sprites.ceilingLamp(ctx,lampX,lampY,r.light&&!r.lampBroken);
  // Hairline plaster cracks around old nails.
  if(r.id%3===0){ctx.strokeStyle="rgba(5,6,10,.48)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+r.w*.78,top+18);ctx.lineTo(x+r.w*.77,top+29);ctx.lineTo(x+r.w*.79,top+35);ctx.lineTo(x+r.w*.775,top+43);ctx.stroke();}
  // Room plaque.
@@ -220,15 +179,7 @@ function hide(){const cx=player.x+player.w/2,level=floorFor(player.y+player.h).i
 function interact(){if(state.mode!=="playing")return;Sound.play("interact");const dx=player.x+player.w/2,door=state.doors.find(d=>d.floor===floorFor(player.y+player.h).id&&Math.abs(d.x-dx)<40);if(door){door.open=!door.open;door.noiseX=dx;door.noiseT=4.2;Sound.play("door");toast(door.open?"Дверь со скрипом открылась.":"Дверь закрыта. Теперь за ней ничего не слышно.");return;}if(hide())return;const t=nearestInteractable();if(!t){const r=roomAt();if(r&&!r.checked){r.checked=true;toast("Ты осмотрел комнату «"+r.name+"». На полу видны свежие царапины.");}else toast("Здесь больше ничего интересного.");return;}const o=t.ref,r=t.room;if(Night.resolve(state.night,r.id,o.type)){toast("Стало тихо.");return;}if(o.type==="pantry"){if(!o.used){o.used=true;state.bulbs+=2;toast("В кладовке нашлись две запасные лампочки. В запасе: "+state.bulbs+".");}else toast("Запас лампочек иссяк.");}else if(o.type==="switch"){if(r.lampBroken){if(state.bulbs>0){state.bulbs--;r.lampBroken=false;r.light=true;r.lightTime=0;toast("Ты заменил лампочку. Осталось: "+state.bulbs+".");}else toast("Лампа разбита. Нужна лампочка из кладовки.");}else{r.light=!r.light;r.lightTime=r.light?0:(r.lightTime||0);o.used=!o.used;toast(r.light?"Старая лампа вспыхнула жёлтым светом.":"Лампа погасла.");}}else if(o.type==="drawer"){if(!o.used){o.used=true;toast(Lore.drawer(r),6200);}else toast("Ящик пуст.");}else if(o.type==="note"){if(!o.used){o.used=true;state.loreFound++;toast("ЗАПИСЬ №"+state.loreFound+"\n"+Lore.note(r),7200);}else toast("Бумага размокла. Больше ничего не разобрать.");}}
 function drawDoors(){for(const d of state.doors){
  const x=Math.round(d.x-state.cameraX),y=Math.round(sy(state.floors[d.floor].y));
- ctx.fillStyle="#17151a";ctx.fillRect(x-13,y-116,26,116);
- ctx.fillStyle="#604333";ctx.fillRect(x-10,y-112,20,112);
- ctx.fillStyle="#8b6548";ctx.fillRect(x-8,y-109,2,105);ctx.fillRect(x+6,y-109,2,105);
- if(d.open){ctx.fillStyle="#1b2635";ctx.fillRect(x+7,y-110,5,106);ctx.fillStyle="#76513a";ctx.fillRect(x+10,y-108,3,101);ctx.fillStyle="#c5a16d";ctx.fillRect(x+8,y-56,3,5);}
- else{
-  ctx.fillStyle="#392820";ctx.fillRect(x-7,y-104,14,96);
-  ctx.fillStyle="#76513a";ctx.fillRect(x-5,y-99,10,37);ctx.fillRect(x-5,y-55,10,39);
-  ctx.fillStyle="#c5a16d";ctx.fillRect(x+4,y-56,3,5);ctx.fillRect(x-12,y-116,24,4);
- }
+ Sprites.door(ctx,x,y-116,d.open);
 }}
 function drawAnomalies(){if(!state.night)return;const t=state.time;for(const a of state.night.active){const r=state.rooms[a.room],x=r.x+r.w*.4-state.cameraX,y=sy(r.y);if(a.type==="flicker"){if(Math.sin(t*23)+Math.sin(t*7)>.6){ctx.fillStyle="rgba(255,220,160,.13)";ctx.fillRect(r.x-state.cameraX,sy(r.ceiling),r.w,170);}}else if(a.type==="rattle"){const o=r.objects.find(o=>o.type==="drawer");ctx.fillStyle="#8a5a45";ctx.fillRect(o.x-state.cameraX-10+Math.sin(t*40)*3,y-38,20,8);}else{ctx.fillStyle="#020204";ctx.beginPath();ctx.ellipse(x,y-45,13,45,0,0,7);ctx.arc(x,y-98,11,0,7);ctx.fill();ctx.fillStyle="#cfd6e6";ctx.fillRect(x-5,y-100,2,2);ctx.fillRect(x+4,y-100,2,2);}}}
 function drawDeception(){
