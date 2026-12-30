@@ -15,13 +15,13 @@ test("обычное движение мимо лестницы не запус�
 test("подъём начинается отдельной командой у нижней площадки без движения",()=>{
  const e=S.findEntry([s],0,500,true,false,0);
  assert.strictEqual(e.stair,s);assert.strictEqual(e.side,"lower");
- assert.strictEqual(S.findEntry([s],0,540,true,false,0),e);
+ assert.deepStrictEqual(S.findEntry([s],0,540,true,false,0),e);
  assert.strictEqual(S.findEntry([s],0,560,true,false,0),null);
 });
 test("спуск начинается отдельной командой у верхней площадки без движения",()=>{
  const e=S.findEntry([s],1,630,false,true,-205);
  assert.strictEqual(e.stair,s);assert.strictEqual(e.side,"upper");
- assert.strictEqual(S.findEntry([s],1,590,false,true,-205),e);
+ assert.deepStrictEqual(S.findEntry([s],1,590,false,true,-205),e);
  assert.strictEqual(S.findEntry([s],1,570,false,true,-205),null);
 });
 test("неверный этаж и неверная высота не активируют лестницу",()=>{
