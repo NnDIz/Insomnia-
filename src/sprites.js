@@ -271,6 +271,24 @@ const api={
  crawler(ctx,x,y,face,step){const img=rows("crawler",CRAWLER);blit(ctx,img,x,y+(step%2?2:0),face<0,3.7);},
  stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*3,y+Math.sin(phase*2.2)*1.5, false,3.8);},
  mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y+Math.sin((root.performance?root.performance.now():0)*.002)*1.5,false,3.8);},
+ wall(ctx,x,y,w,h,variant=0){
+  const tile=canvas("wallpaper-"+(variant%4),48,48,g=>{
+   const rect=(a,b,ww,hh,col)=>{g.fillStyle=col;g.fillRect(a,b,ww,hh);};
+   const base=["#292630","#30292e","#282d32","#33292b"][variant%4];
+   rect(0,0,48,48,base);
+   for(let xx=0;xx<48;xx+=12){rect(xx,0,1,48,"rgba(7,8,13,.22)");rect(xx+1,0,1,48,"rgba(184,158,127,.035)");}
+   for(let yy=5;yy<48;yy+=12){rect(0,yy,48,1,"rgba(5,7,12,.18)");}
+   for(let xx=5;xx<48;xx+=12){
+    const cy=5+((xx/12|0)%2)*6;
+    rect(xx,cy,2,1,"rgba(180,151,117,.13)");rect(xx-1,cy+1,4,1,"rgba(180,151,117,.10)");
+    rect(xx,cy+2,2,2,"rgba(8,10,16,.20)");rect(xx+1,cy+4,1,1,"rgba(180,151,117,.08)");
+   }
+   rect(3,29,6,1,"rgba(5,7,12,.25)");rect(4,30,4,2,"rgba(5,7,12,.18)");
+   rect(34,12,2,7,"rgba(8,9,14,.20)");rect(35,19,4,1,"rgba(8,9,14,.16)");
+   rect(19,38,1,4,"rgba(190,164,132,.12)");rect(20,41,4,1,"rgba(190,164,132,.08)");
+  });
+  ctx.save();ctx.globalAlpha=.92;ctx.fillStyle=ctx.createPattern(tile,"repeat");ctx.fillRect(x,y,w,h);ctx.restore();
+ },
  furniture(ctx,kind,x,y){const img=furnitureArt(kind);blit(ctx,img,x,y,false,4);},
  door(ctx,x,y,open){
   const img=canvas("door-"+open,24,32,g=>{
