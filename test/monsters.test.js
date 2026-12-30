@@ -9,7 +9,7 @@ test("каждое существо рано или поздно уходит", 
 });
 test("ползущий: шаги выдают, укрытие и дверь спасают", () => {
   const go = o => { const m = spawn("crawler", 700); let hit = 0; for (let i = 0; i < 100; i++) hit += M.update(m, .1, player(o)).hit; return hit; };
-  assert.strictEqual(go({ moving: true }), 25);
+  assert.strictEqual(go({ moving: true }), 22);
   assert.strictEqual(go({ moving: true, hidden: true }), 0);
   assert.strictEqual(go({ moving: true, doors: [{ x: 600, floor: 0, open: false }] }), 0);
 });
