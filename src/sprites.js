@@ -1,199 +1,298 @@
-/* HD Pixel Art: ручные спрайты на единой 1px сетке, увеличиваем без сглаживания. */
+/* Авторская пиксельная графика Insomnia. Рисование в малой сетке без сглаживания. */
 (function(root){
 "use strict";
-const PX=4;
-const C={k:"#080a10",K:"#171923",h:"#49352f",H:"#765047",s:"#d9b49a",d:"#a97968",c:"#526b91",b:"#344968",p:"#292d3b",P:"#45475a",w:"#c5c6cf",g:"#7e8291",e:"#f3e5bf",r:"#b84b48",R:"#71353c",W:"#946344",M:"#67432f",D:"#382720",F:"#78515d",G:"#4b3544",y:"#d8b46c",B:"#222a3b"};
+const SCALE=4;
+const P={
+  ".":null,k:"#08090e",K:"#171923",q:"#282936",g:"#3d414d",G:"#626574",
+  s:"#d6ad91",S:"#f0cbb0",d:"#9d6f62",h:"#49352f",H:"#765047",
+  b:"#28384d",B:"#405875",c:"#607b9c",C:"#9aafbd",w:"#d3d0c4",
+  W:"#f0e5c9",r:"#8f393e",R:"#c35a52",o:"#b17b4e",O:"#d2a16a",
+  y:"#d8b46c",Y:"#f1d99b",p:"#3b2b40",P:"#65465c",m:"#25212a",
+  M:"#765e4c",n:"#a58a70",N:"#d1b995",x:"#11151d",z:"#202a32"
+};
 const HERO=[
-"......hhhh......",
-".....hhhhhh.....",
-".....hhsssh.....",
-".....hsssssh....",
-".....dssskss....",
-"......dssss.....",
-".......dd.......",
-"....bbccccbb....",
-"...bbccccccbb...",
-"...bbccPcccb....",
-"...bbccccccbb...",
-"....bcccccc.....",
-".....pppp.......",
-".....pppp.......",
-"....pp..pp......",
-"....pp..pp......",
-"....pp..pp......",
-"....pp..pp......",
-"...kk...kk......",
-"..kkk...kkk....."
+"........kkkkkkkk........",
+".......kkkkkkkkkk.......",
+".......kkksssskkk.......",
+"......kksssssssskk......",
+"......kssSssssSssk......",
+"......kssssssssssk......",
+".......kssddssssk........",
+"........ksssskk..........",
+".........kddk...........",
+"......bbbbbbbbbb........",
+".....bbccccccccbb.......",
+".....bbccBBBBccbb.......",
+"......bccccccccb........",
+".......bccccccb.........",
+".......qqqqqqq..........",
+"......qqqqqqqqq.........",
+"......qqq..qqqq.........",
+"......qqq..qqqq.........",
+"......qqq..qqqq.........",
+".....kkk...kkk..........",
+"....kkkk...kkkk.........",
+"....kkkk...kkkk.........",
+"....kkkk...kkkk.........",
+"....kkkk...kkkk.........",
+"....kkk.....kkk........."
 ];
-const HERO_RUN=[
-"......hhhh......",
-".....hhhhhh.....",
-".....hhsssh.....",
-".....hsssssh....",
-".....dssskss....",
-"......dssss.....",
-".......dd.......",
-"....bbccccbb....",
-"...bbccccccbb...",
-"...bbccPcccb....",
-"...bbccccccbb...",
-"....bcccccc.....",
-".....pppp.......",
-"....pppppp......",
-"...pp....pp.....",
-"..pp......pp....",
-".pp........pp...",
-"kk..........kk..",
-"kkk........kkk..",
-"................"
+const HERO2=[
+"........kkkkkkkk........",
+".......kkkkkkkkkk.......",
+".......kkksssskkk.......",
+"......kksssssssskk......",
+"......kssSssssSssk......",
+"......kssssssssssk......",
+".......kssddssssk........",
+"........ksssskk..........",
+".........kddk...........",
+"......bbbbbbbbbb........",
+".....bbccccccccbb.......",
+".....bbccBBBBccbb.......",
+"......bccccccccb........",
+".......bccccccb.........",
+".......qqqqqqq..........",
+"......qqqqqqqqq.........",
+".....qqqq..qqqq.........",
+"....qqq......qqq........",
+"...qqq........qqq.......",
+"..kkk..........kkk......",
+".kkkk..........kkkk.....",
+"kkkk............kkkk....",
+"........................."
 ];
 const WATCHER=[
-".......kkkk.......",
-".....kkkkkkkk.....",
-"....kkkkkkkkkk....",
-"...kkkekkkkekk....",
-"...kkkkkkkkkkkk...",
-"....kkkkkkkkkk....",
-".....kkkkkkkk.....",
-"......kkkkkk......",
-".....kkkkkkkk.....",
-"....kkkkkkkkkk....",
-"...kk.kkkkkk.kk...",
-"..kk..kkkkkk..kk..",
-"..k...kkkkkk...k..",
-"......kkkkkk......",
-".....kk....kk.....",
-"....kk......kk....",
-"...kk........kk...",
-"..kk..........kk..",
-".kk............kk.",
-"kk..............kk"
+"........kkkkkkkk........",
+".....kkkkkkkkkkkkkk.....",
+"....kkkkkkkkkkkkkkkk....",
+"...kkkkkkkkkkkkkkkkkk...",
+"..kkkkkWWkkkkkkWWkkkkk..",
+"..kkkkkWWkkkkkkWWkkkkk..",
+"..kkkkkkkkkkkkkkkkkkkk..",
+"...kkkkkkkrrkkkkkkkkk...",
+"....kkkkkkkkkkkkkkkk....",
+".....kkkkkkkkkkkkkk.....",
+"......kkkkkkkkkkkk......",
+".......kkkkkkkkkk.......",
+"......kkkkkkkkkkkk......",
+".....kkkkkkkkkkkkkk.....",
+"....kkkkkkkkkkkkkkkk....",
+"...kkkkkkkkkkkkkkkkkk...",
+"..kkkkkkk......kkkkkkk..",
+".kkkkkk..........kkkkkk.",
+"kkkkkk............kkkkkk",
+"kkkk................kkkk",
+"kkk..................kkk",
+"kk....................kk"
 ];
 const CRAWLER=[
-".......................",
-"......kkkkkk...........",
-"...kkkkkkkkkkkk........",
-"..kkkkgkkkkkkkkkkk.....",
-".kkkkkkkkkkkkkkkkkkk...",
-"kkkkkkkkkkkkkkkkkkkkk..",
-"kk..kk...kk...kk..wwk..",
-"k...k.....k...k........",
-"k..kk.....kk..kk.......",
-"kk..kk....kk..kk.......",
-".kk..kk..kk....kk......",
-"..kk..kkkk......kk....."
+"..............................",
+"........kkkkkkkk..............",
+".....kkkkkkkkkkkkkk............",
+"...kkkkkkkkkkkkkkkkkk..........",
+"..kkkkkggkkkkkkkkkkkkk.........",
+".kkkkkkkkkkkkkkkkkkkkkk........",
+"kkkkkkkkkkkkkkkkkkkkkkkkk......",
+"kkk..kkk..kkk..kkk..kkk.kk......",
+"kk...kk...kk...kk...kk...kk.....",
+".kk..kk....kk..kk....kk..kk.....",
+"..kkkk......kkkk......kkkk......",
+"...kk........kk........kk.......",
+"..kk..........kk........kk......"
 ];
 const MIMIC=[
-"................",
-"....WWWWWW......",
-"...WMMMMMMW.....",
-"..WMMMMMMMMW....",
-"..WMMKMMKMMW....",
-"..WMMMMMMMMW....",
-"..WMMMRRMMMW....",
-"..WMMMMMMMMW....",
-"..WMMWWWWMMW....",
-"..WMMMMMMMMW....",
-"...WWWWWWWW.....",
-"...D......D.....",
-"...D......D....."
+".........ooooooooooo.........",
+".......ooooooooooooooo.......",
+"......oooMMMMMMMMMooooo......",
+".....ooMMMMMMMMMMMMMooo......",
+"....ooMMMkkMMMMMkkMMMooo.....",
+"...ooMMMMMkkMMMMMkkMMMMoo....",
+"...ooMMMMMMMMMMMMMMMMMMoo....",
+"...ooMMMMrrMMMMMrrMMMMMoo....",
+"...ooMMMMrrMMMMMrrMMMMMoo....",
+"...ooMMMMMMMMMMMMMMMMMMoo....",
+"....ooMMMMMMMMMMMMMMMMoo.....",
+".....oooMMMMMMMMMMMMooo......",
+"......oooOOOOOOOOOOO..........",
+"......kkk..........kkk.........",
+".....kkkk..........kkkk........",
+"....kkkk............kkkk......."
 ];
 const STALKER=[
-"........kkkk........",
-"......kkkkkkkk......",
-".....kkkkkkkkkk.....",
-"....kkkekkkkekk.....",
-"...kkkkkkkkkkkkk....",
-"...kkkkkkkkkkkkk....",
-"....kkkkkkkkkkk.....",
-".....kkkkkkkkk......",
-".....kkkkkkkkk......",
-"....kkkkkkkkkkk.....",
-"...kkkkkkkkkkkkk....",
-"..kkk..kkkkk..kkk...",
-".kk....kkkkk....kk...",
-"kk.....kkkkk.....kk..",
-".......kkkkk.........",
-"......kk...kk........",
-".....kk.....kk.......",
-"....kk.......kk......",
-"...kk.........kk.....",
-"..kk...........kk....",
-".kk.............kk...",
-"kk...............kk.."
+"...........kkkkkkkkkk...........",
+".........kkkkkkkkkkkkkk.........",
+"........kkkkkkkkkkkkkkkk........",
+".......kkkkkkkkkkkkkkkkkk.......",
+"......kkkkkkWWkkkkWWkkkkkk......",
+"......kkkkkkWWkkkkWWkkkkkk......",
+"......kkkkkkkkkkkkkkkkkkkk......",
+".......kkkkkkkkrrrrkkkkkk........",
+"........kkkkkkkkkkkkkkkk..........",
+"........kkkkkkkkkkkkkkkk..........",
+".......kkkkkkkkkkkkkkkkkk.........",
+"......kkkkkkk......kkkkkkk........",
+".....kkkkkk..........kkkkkk.......",
+"....kkkkkk............kkkkkk......",
+"...kkkkkk..............kkkkkk.....",
+"...kkkkk................kkkkk.....",
+"....kkkk................kkkk......",
+".....kkk................kkk........",
+"....kkkk................kkkk.......",
+"...kkkk..................kkkk......",
+"..kkkk....................kkkk.....",
+".kkkk......................kkkk....",
+"kkkk........................kkkk..."
 ];
-const CRAWLER_STEP=[
-".......................",
-"......kkkkkk...........",
-"...kkkkkkkkkkkk........",
-"..kkkkgkkkkkkkkkkk.....",
-".kkkkkkkkkkkkkkkkkkk...",
-"kkkkkkkkkkkkkkkkkkkkk..",
-"kk..kk...kk...kk..wwk..",
-"k...k.....k...k........",
-"k..kk.....kk..kk.......",
-"kk..kk....kk..kk.......",
-".kk..kk..kk....kk......",
-"..kk..kkkk......kk....."
-];
-const FURNITURE={
-bed:[50,20,"D0,0,3,20 D47,8,3,12 M3,11,44,4 w3,8,44,3 e5,5,11,3 F17,7,30,4 G17,11,30,2"],
-sofa:[44,20,"G3,0,38,9 F4,1,17,7 F23,1,17,7 G0,5,5,11 G39,5,5,11 F5,9,34,4 G5,13,34,3 D2,16,3,4 D39,16,3,4"],
-table:[44,17,"W0,0,44,2 M1,2,42,2 D3,4,3,13 D38,4,3,13 e19,-3,3,3 g18,-1,5,1"],
-desk:[44,23,"W0,0,44,2 M1,2,42,2 M27,4,14,19 D29,6,10,4 D29,12,10,4 e33,8,2,1 D3,4,3,19 b8,-7,12,7 g13,-1,3,1"],
-kitchen:[44,28,"w0,0,44,2 g0,2,44,1 M0,3,44,25 W2,6,12,20 W16,6,12,20 W30,6,12,20 e11,13,1,3 e18,13,1,3 e39,13,1,3 g6,-3,8,3"],
-shelf:[28,37,"D0,0,28,37 M2,2,24,33 D2,11,24,2 D2,22,24,2 r4,4,3,7 c8,3,3,8 g12,5,2,6 e18,7,6,4 b5,15,4,7 F10,14,3,8 W16,17,8,5 w6,27,7,6 c18,25,3,8"],
-washer:[26,26,"w0,0,26,26 g0,5,26,1 k3,2,8,2 r20,2,2,2 g7,8,12,14 g5,10,16,10 b8,10,10,10 c9,11,4,4"],
-chair:[14,29,"W1,0,3,15 M4,2,8,3 M4,8,8,2 W1,15,13,3 D1,18,3,11 D11,18,3,11"]
+const WALL={
+ portrait:[
+"................................",
+"..nnnnnnnnnnnnnnnnnnnnnnnnnn....",
+"..nMMMMMMMMMMMMMMMMMMMMMMMMn....",
+"..nMbbbbbbbbbbbbbbbbbbbbbbMn....",
+"..nMbBbbbbbbbbbbbbbbbbbbB bMn...",
+"..nMbbbbbkkkkkkkkkkbbbbbbbbMn....",
+"..nMbbbkkkksssskkkkkbbbbbbbMn....",
+"..nMbbkkksssssssskkkbbbbbbbMn....",
+"..nMbbkkssssSssssskkbbbbbbbMn....",
+"..nMbbkksssssssssskkbbbbbbbMn....",
+"..nMbbbkkksssssskkkbbbbbbbMn....",
+"..nMbbbbkkkkkkkkkkbbbbbbbbbMn....",
+"..nMbbbbbqqqqqqqqbbbbbbbbbbMn....",
+"..nMbbbbqqqqqqqqqqbbbbbbbbbMn....",
+"..nMbbbbqqqqqqqqqqbbbbbbbbbMn....",
+"..nMbbbbbbqqqqqqbbbbbbbbbbbMn....",
+"..nMbbbbbbbqqqqbbbbbbbbbbbbMn....",
+"..nMbbbbbbbbqqbbbbbbbbbbbbbMn....",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn....",
+"..nMMMMMMMMMMMMMMMMMMMMMMMMMn....",
+"..nnnnnnnnnnnnnnnnnnnnnnnnnnn...."
+],
+ mirror:[
+"...............................",
+"..nnnnnnnnnnnnnnnnnnnnnnnnnnn..",
+"..nMMMMMMMMMMMMMMMMMMMMMMMMMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbCbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbCCbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbCCCbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbbCCCCbbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbCCCbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbCCbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbCbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMbbbbbbbbbbbbbbbbbbbbbbbMn..",
+"..nMMMMMMMMMMMMMMMMMMMMMMMMMn..",
+"..nnnnnnnnnnnnnnnnnnnnnnnnnnn.."
+],
+ clock:[
+".............nnnn.............",
+"..........nnnMMMMnnn..........",
+".........nMMMMMMMMMMn.........",
+"........nMMMbbbbbbMMMn........",
+".......nMMbbbbbbbbbbMMn.......",
+"......nMMbbbWWWWWWbbbMMn......",
+"......nMMbbWWWWWWWWbbMMn......",
+"......nMMbbWWWWWWWWbbMMn......",
+"......nMMbbWWWWWWWWbbMMn......",
+"......nMMbbbWWWWWWbbbMMn......",
+".......nMMbbbbbbbbbbMMn.......",
+"........nMMMbbbbbbMMMn........",
+".........nMMMMMMMMMMn.........",
+"..........nnnMMMMnnn..........",
+".............MMMM............."
+]
 };
 const cache=new Map();
-function make(key,w,h,paint){if(cache.has(key))return cache.get(key);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.imageSmoothingEnabled=false;paint(g);cache.set(key,c);return c;}
-function fromRows(key,rows){return make(key,rows[0].length,rows.length,g=>rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(C[ch]){g.fillStyle=C[ch];g.fillRect(x,y,1,1);}})));}
-function put(ctx,img,x,y,flip){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(img,-Math.round(img.width*PX/2),-img.height*PX,img.width*PX,img.height*PX);ctx.restore();}
+function canvas(key,w,h,paint){if(cache.has(key))return cache.get(key);const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.imageSmoothingEnabled=false;paint(g);cache.set(key,c);return c;}
+function rows(key,data){return canvas(key,data[0].length,data.length,g=>{data.forEach((row,y)=>{for(let x=0;x<row.length;x++){const col=P[row[x]];if(col){g.fillStyle=col;g.fillRect(x,y,1,1);}}});});}
+function blit(ctx,img,x,y,flip=false,scale=SCALE){ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(img,-Math.round(img.width*scale/2),-img.height*scale,img.width*scale,img.height*scale);ctx.restore();}
+function furnitureArt(kind){
+ const dims={bed:[48,25],sofa:[44,23],table:[44,19],desk:[44,25],kitchen:[46,29],shelf:[30,40],washer:[28,28],chair:[18,30]};
+ const [w,h]=dims[kind]||dims.chair;
+ return canvas("furniture-"+kind,w,h+4,g=>{
+  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(x,y,1,1);};
+  const rect=(x,y,ww,hh,c)=>{g.fillStyle=c;g.fillRect(x,y,ww,hh);};
+  rect(2,h+2,w-4,2,"#08090e");
+  if(kind==="bed"){
+   rect(2,7,44,13,"#382720");rect(3,5,42,12,"#765047");rect(4,4,40,9,"#49352f");
+   rect(5,5,12,7,"#d1b995");rect(6,5,10,2,"#f0e5c9");rect(18,6,24,7,"#3b2b40");
+   rect(18,6,22,2,"#765e4c");rect(19,9,20,1,"#a58a70");
+   rect(2,3,3,17,"#b17b4e");rect(43,3,3,17,"#b17b4e");
+   rect(1,1,5,5,"#765e4c");rect(42,1,5,5,"#765e4c");
+   for(let x=8;x<43;x+=5)px(x,17,"#a58a70");
+   rect(4,20,3,4,"#28212a");rect(41,20,3,4,"#28212a");
+  }else if(kind==="sofa"){
+   rect(2,5,40,15,"#3b2b40");rect(3,2,38,12,"#65465c");rect(5,3,15,9,"#765e4c");rect(22,3,16,9,"#765e4c");
+   rect(0,8,5,11,"#765e4c");rect(39,8,5,11,"#765e4c");rect(4,14,36,5,"#49352f");
+   rect(5,3,14,1,"#d1b995");rect(23,3,14,1,"#d1b995");
+   rect(5,20,4,3,"#28212a");rect(35,20,4,3,"#28212a");
+   px(20,8,"#a58a70");px(21,8,"#a58a70");
+  }else if(kind==="table"||kind==="desk"){
+   rect(1,7,w-2,4,"#49352f");rect(2,6,w-4,2,"#b17b4e");rect(3,5,w-6,1,"#d2a16a");
+   rect(4,11,4,h-11,"#382720");rect(w-8,11,4,h-11,"#382720");
+   rect(7,12,2,h-13,"#765047");rect(w-7,12,2,h-13,"#765047");
+   rect(10,9,12,1,"#d1b995");rect(11,10,10,2,"#a58a70");
+   if(kind==="desk"){rect(27,1,13,6,"#765047");rect(29,2,9,3,"#b17b4e");rect(31,0,4,2,"#d1b995");rect(4,13,10,5,"#28212a");}
+   else{rect(17,2,8,3,"#765e4c");rect(19,1,4,1,"#f0e5c9");}
+  }else if(kind==="kitchen"){
+   rect(1,5,w-2,h-7,"#765047");rect(1,3,w-2,3,"#d1b995");rect(2,7,13,h-11,"#49352f");rect(16,7,13,h-11,"#49352f");rect(30,7,14,h-11,"#49352f");
+   rect(4,9,9,1,"#b17b4e");rect(18,9,9,1,"#b17b4e");rect(32,9,10,1,"#b17b4e");
+   rect(5,13,7,1,"#28212a");rect(19,13,7,1,"#28212a");rect(33,13,8,1,"#28212a");
+   rect(4,18,9,6,"#382720");rect(18,18,9,6,"#382720");rect(32,18,10,6,"#382720");
+   rect(4,2,10,1,"#f0e5c9");rect(18,2,10,1,"#f0e5c9");rect(32,2,10,1,"#f0e5c9");
+  }else if(kind==="shelf"){
+   rect(2,0,w-4,h,"#382720");rect(4,1,w-8,h-2,"#765047");
+   for(let y=9;y<h-2;y+=10){rect(3,y,w-6,2,"#b17b4e");rect(4,y+2,w-8,1,"#28212a");}
+   rect(6,3,5,5,"#8f393e");rect(12,2,4,6,"#d1b995");rect(19,4,6,4,"#405875");
+   rect(7,13,4,6,"#607b9c");rect(15,13,7,5,"#d2a16a");rect(23,12,3,6,"#8f393e");
+   rect(5,24,6,6,"#b17b4e");rect(14,24,5,6,"#405875");rect(22,23,4,7,"#d1b995");
+   rect(4,h-2,w-8,2,"#28212a");
+  }else if(kind==="washer"){
+   rect(2,1,w-4,h-2,"#d3d0c4");rect(3,2,w-6,2,"#f0e5c9");rect(4,5,w-8,2,"#626574");
+   rect(5,10,w-10,h-14,"#626574");rect(7,12,w-14,h-18,"#202a32");
+   rect(9,14,w-18,h-22,"#405875");rect(10,15,4,3,"#9aafbd");rect(17,7,2,1,"#8f393e");
+   rect(4,h-4,w-8,2,"#626574");
+  }else{
+   rect(3,0,w-6,15,"#765047");rect(4,2,w-8,11,"#49352f");rect(2,13,w-4,4,"#b17b4e");
+   rect(3,17,3,h-17,"#382720");rect(w-6,17,3,h-17,"#382720");rect(4,18,w-8,2,"#765047");
+   rect(5,3,w-10,1,"#d1b995");rect(5,10,w-10,1,"#d1b995");
+  }
+  // Fine edge wear and wood grain, deliberately irregular rather than flat blocks.
+  for(let x=3;x<w-3;x+=7){px(x,h-3,"#a58a70");if(x%2)px(x,Math.max(1,h-8),"#28212a");}
+ });
+}
 const api={
- hero(ctx,x,y,face,step){put(ctx,fromRows("hero-"+step,step?HERO_RUN:HERO),x,y,face<0);},
- watcher(ctx,x,y){put(ctx,fromRows("watcher",WATCHER),x,y);},
- crawler(ctx,x,y,face,step){put(ctx,fromRows("crawler-"+(step%2),step%2?CRAWLER_STEP:CRAWLER),x,y,face<0);},
- stalker(ctx,x,y,phase=0){const img=fromRows("stalker",STALKER);put(ctx,img,x+Math.sin(phase*1.7)*2,y);},
- mimic(ctx,x,y){put(ctx,fromRows("mimic",MIMIC),x,y);},
- furniture(ctx,kind,x,y){
-  const [w,h,rects]=FURNITURE[kind]||FURNITURE.chair;
-  const img=make("f-"+kind,w,h+12,g=>{
-   // Soft contact shadow and the original hand-built pixel silhouette.
-   g.fillStyle="rgba(0,0,0,.42)";g.fillRect(2,h+7,w-4,3);
-   rects.split(" ").forEach(part=>{const [a,b,c,d]=part.slice(1).split(",").map(Number);g.fillStyle=C[part[0]];g.fillRect(a,b+8,c,d);});
-   g.fillStyle="rgba(8,10,16,.22)";
-   if(kind==="bed"||kind==="sofa"){g.fillRect(4,17,w-8,1);g.fillRect(4,20,w-8,1);}
-   if(kind==="shelf"){g.fillRect(3,19,w-6,1);g.fillRect(3,30,w-6,1);}
-   if(kind==="desk"||kind==="table"){g.fillRect(3,10,w-6,1);}
-   // Material-specific edge wear, stitching, grain and small household clutter.
-   if(["bed","sofa"].includes(kind)){
-    g.fillStyle="rgba(231,213,185,.22)";g.fillRect(7,10,w-14,1);g.fillRect(9,13,1,3);
-    g.fillStyle="rgba(10,9,13,.42)";g.fillRect(8,18,w-16,1);
-    g.fillStyle="#a58a78";g.fillRect(w-13,11,2,2);
-   }
-   if(["table","desk"].includes(kind)){
-    g.fillStyle="rgba(225,183,128,.25)";g.fillRect(5,9,w-10,1);g.fillRect(8,12,Math.max(4,w-20),1);
-    g.fillStyle="#29252a";g.fillRect(5,14,2,2);g.fillStyle="#c1a477";g.fillRect(w-9,11,2,1);
-   }
-   if(kind==="kitchen"){
-    g.fillStyle="#272a30";g.fillRect(4,17,10,1);g.fillRect(18,17,10,1);g.fillRect(32,17,8,1);
-    g.fillStyle="#b6b0a1";g.fillRect(4,5,8,1);g.fillRect(19,5,8,1);
-    g.fillStyle="#11151d";g.fillRect(5,20,8,5);g.fillRect(19,20,8,5);g.fillRect(33,20,8,5);
-   }
-   if(kind==="shelf"){
-    g.fillStyle="#a78b6b";g.fillRect(3,18,w-6,1);g.fillRect(3,29,w-6,1);
-    g.fillStyle="#9b7770";g.fillRect(5,5,3,5);g.fillStyle="#64778b";g.fillRect(12,4,4,7);
-    g.fillStyle="#c0ad85";g.fillRect(20,6,4,4);
-   }
-   if(kind==="washer"){
-    g.fillStyle="#a9a9aa";g.fillRect(6,9,14,1);g.fillStyle="#18202c";g.fillRect(7,12,12,12);
-    g.fillStyle="#52677a";g.fillRect(9,14,8,8);g.fillStyle="rgba(205,220,225,.35)";g.fillRect(10,15,2,2);
-   }
-   if(kind==="chair"){
-    g.fillStyle="rgba(225,190,145,.24)";g.fillRect(4,17,7,1);g.fillStyle="#30251f";g.fillRect(3,26,2,3);
-   }
-  });put(ctx,img,x,y);
+ hero(ctx,x,y,face,step){blit(ctx,rows("hero-"+step,step?HERO2:HERO),x,y,face<0);},
+ watcher(ctx,x,y){blit(ctx,rows("watcher",WATCHER),x,y);},
+ crawler(ctx,x,y,face,step){const img=rows("crawler",CRAWLER);blit(ctx,img,x,y,face<0);},
+ stalker(ctx,x,y,phase=0){blit(ctx,rows("stalker",STALKER),x+Math.sin(phase*1.7)*2,y);},
+ mimic(ctx,x,y){blit(ctx,rows("mimic",MIMIC),x,y);},
+ furniture(ctx,kind,x,y){const img=furnitureArt(kind);blit(ctx,img,x,y,false,4);},
+ wallProp(ctx,kind,x,y){
+  const key=kind==="portrait"?"portrait":kind==="mirror"?"mirror":"clock";
+  const img=rows("wall-"+key,WALL[key]);ctx.save();ctx.imageSmoothingEnabled=false;
+  const scale=1.5;ctx.drawImage(img,Math.round(x),Math.round(y),img.width*scale,img.height*scale);ctx.restore();
+ },
+ object(ctx,kind,x,y,used=false){
+  const palettes={switch:["#282936","#d1b995","#d8b46c"],drawer:["#382720","#765047","#d2a16a"],note:["#d3d0c4","#9d6f62","#f0e5c9"],pantry:["#49352f","#b17b4e","#d1b995"]};
+  const p=palettes[kind]||palettes.note;
+  const w=kind==="switch"?18:kind==="drawer"?30:kind==="pantry"?24:20,h=kind==="switch"?32:kind==="drawer"?38:30;
+  const img=canvas("obj-"+kind+"-"+used,w,h,g=>{
+   g.fillStyle="#08090e";g.fillRect(1,h-3,w-2,3);
+   g.fillStyle=p[0];g.fillRect(2,2,w-4,h-5);
+   g.fillStyle=p[1];g.fillRect(4,4,w-8,h-10);
+   g.fillStyle=p[2];
+   if(kind==="switch"){g.fillRect(6,7,w-12,2);g.fillRect(w/2-2,12,4,9);g.fillRect(w/2-1,12,2,4);}
+   else if(kind==="drawer"){g.fillRect(5,8,w-10,2);g.fillRect(5,19,w-10,2);g.fillRect(w/2-2,13,4,3);g.fillRect(w/2-2,24,4,3);if(used){g.fillStyle="#11151d";g.fillRect(5,28,w-10,4);}}
+   else if(kind==="note"){g.fillRect(5,6,w-10,1);g.fillRect(5,11,w-10,1);g.fillRect(5,16,w-10,1);g.fillRect(5,21,w-10,1);}
+   else{g.fillRect(4,8,w-8,2);g.fillRect(5,12,3,11);g.fillRect(w-8,12,3,11);}
+   if(used){g.fillStyle="#f1d99b";g.fillRect(w-5,2,2,2);}
+  });
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(img,Math.round(x-w*2),Math.round(y-h*4),w*4,h*4);ctx.restore();
  }
 };
 root.Sprites=api;
