@@ -88,6 +88,16 @@
         const x=place(width); if(x!==null)room.furniture.push({kind,x,w:width});
       }
     }
+    // На каждом этаже гарантированно есть хотя бы одна сюжетная записка.
+    for (const floor of floors) {
+      const levelRooms=rooms.filter(room=>room.floor===floor.id);
+      if (!levelRooms.some(room=>room.objects.some(object=>object.type==="note"))) {
+        const room=levelRooms[Math.floor(rng.next()*levelRooms.length)];
+        const candidates=[.12,.22,.78,.88].map(ratio=>room.x+room.w*ratio);
+        const noteX=candidates.find(x=>room.objects.every(o=>Math.abs(o.x-x)>46)&&room.furniture.every(f=>Math.abs(f.x-x)>f.w/2+20))||room.x+room.w*.12;
+        room.objects.push({type:"note",label:"Записка",x:noteX,used:false});
+      }
+    }
     return {seed:seed>>>0,floors,rooms,stairs,width:WIDTH,layoutName:layout.name,layoutId:LAYOUTS.indexOf(layout)};
   }
 
