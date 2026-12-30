@@ -1,44 +1,89 @@
-/* Три существа с разными правилами. Одновременно в доме не больше одного. */
+/* Существо — отдельная модель поведения. Одновременно в доме не больше одного. */
 (function (root) {
   "use strict";
-  const KINDS = ["watcher", "crawler", "mimic"];
-  const SIGNS = { watcher: "Ты чувствуешь на себе взгляд.", crawler: "Что-то царапает пол. Оно слышит шаги.", mimic: "Здесь стало на одну вещь больше." };
+  const KINDS = ["watcher", "crawler", "mimic", "stalker"];
+  const SIGNS = {
+    watcher: "На стене шевельнулась чужая тень.",
+    crawler: "По полу прокатился сухой скрежет. Оно услышало тебя.",
+    mimic: "Кажется, в комнате появился лишний предмет.",
+    stalker: "В дальнем конце коридора кто-то стоит."
+  };
   function createMonsters(rng, minutes) {
-    return { rng, active: null, wait: minutes === 5 ? 35 : minutes === 10 ? 50 : 70 };
+    return { rng, active: null, wait: minutes === 5 ? 28 : minutes === 10 ? 42 : 58, lastKind: null };
   }
-  // p: {x, floor, room:{x,w}, moving, hidden, tension, doors, width}
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function update(m, dt, p) {
     const out = { drain: 0, hit: 0, events: [] };
-    const leave = text => { m.active = null; m.wait = 30 + m.rng.next() * 40 * (1 - p.tension * .5); if (text) out.events.push(text); };
-    const a = m.active;
+    const leave = text => {
+      m.lastKind = m.active && m.active.kind;
+      m.active = null;
+      m.wait = 24 + m.rng.next() * 36 * (1 - clamp(p.tension || 0, 0, 1) * .45);
+      if (text) out.events.push(text);
+    };
+    let a = m.active;
     if (!a) {
       m.wait -= dt;
       if (m.wait > 0) return out;
-      const kind = KINDS[m.rng.int(0, 2)];
-      let x = p.x < p.width / 2 ? p.x + 420 : p.x - 420;
-      if (kind === "mimic") x = p.x < p.room.x + p.room.w / 2 ? p.room.x + p.room.w - 40 : p.room.x + 40;
-      m.active = { kind, x, floor: p.floor, age: 0 };
+      const choices = KINDS.filter(k => k !== m.lastKind);
+      const kind = choices[m.rng.int(0, choices.length - 1)];
+      const room = p.room || { x: 0, w: p.width };
+      let x = p.x < p.width / 2 ? Math.min(p.width - 80, p.x + 420) : Math.max(80, p.x - 420);
+      if (kind === "mimic") x = p.x < room.x + room.w / 2 ? room.x + room.w - 42 : room.x + 42;
+      if (kind === "stalker") x = p.x < p.width / 2 ? p.width - 90 : 90;
+      m.active = { kind, x: clamp(x, 24, p.width - 24), floor: p.floor, age: 0, phase: 0, originX: x };
       out.events.push(SIGNS[kind]);
       return out;
     }
     a.age += dt;
-    if (p.hidden) { if (a.age > 4) leave("Шаги затихли."); return out; }
-    const same = a.floor === p.floor, dist = Math.abs(a.x - p.x);
-    if (a.kind === "watcher") { // смотрит издалека, исчезает при приближении
-      if (same && dist < 170) leave("Там никого нет.");
-      else if (a.age > 20) leave();
-      else if (same && dist < 600) out.drain = 1.2;
-    } else if (a.kind === "crawler") { // идёт на звук шагов, закрытые двери его держат
-      if (same && p.moving && !p.hidden) {
-        const nx = a.x + Math.sign(p.x - a.x) * Math.min(dist, (120 + 60 * p.tension) * dt);
-        if (!p.doors.some(d => !d.open && d.floor === a.floor && (d.x - a.x) * (d.x - nx) <= 0)) a.x = nx;
+    const same = a.floor === p.floor;
+    const dist = Math.abs(a.x - p.x);
+    const protectedByFurniture = !!p.hidden;
+    if (protectedByFurniture) {
+      if (a.kind === "watcher") out.drain = .15;
+      if (a.age > 5) leave("Когда ты выбрался, коридор уже был пуст.");
+      return out;
+    }
+    if (a.kind === "watcher") {
+      // Он не атакует: долгое наблюдение постепенно ломает рассудок.
+      if (same && dist < 155) leave("Ты моргнул — и силуэт исчез.");
+      else if (a.age > 24) leave();
+      else if (same && dist < 680) out.drain = 1.05 + (1 - dist / 680) * .7;
+    } else if (a.kind === "crawler") {
+      // Слышит шаги даже в темноте. Закрытая дверь действительно блокирует его.
+      if (same && p.moving) {
+        const speed = 105 + 105 * clamp(p.tension || 0, 0, 1);
+        const nx = a.x + Math.sign(p.x - a.x) * Math.min(dist, speed * dt);
+        const blocked = (p.doors || []).some(d =>
+          !d.open && d.floor === a.floor && (d.x - a.x) * (d.x - nx) <= 0
+        );
+        if (!blocked) a.x = nx;
       }
-      if (same) out.drain = .6;
-      if (same && !p.hidden && a.age > 2 && Math.abs(a.x - p.x) < 24) { out.hit = 25; leave("Холодные пальцы сомкнулись на щиколотке!"); }
-      else if (a.age > 25) leave("Царапанье стихло.");
-    } else { // подменыш притворяется ящиком и подрагивает
-      if (same && dist < 30) { out.hit = 15; leave("Это был не ящик."); }
-      else if (a.age > 30) leave();
+      if (same) out.drain = .35;
+      if (same && a.age > 2.5 && Math.abs(a.x - p.x) < 30) {
+        out.hit = 22; leave("Что-то ледяное схватило тебя за ногу!");
+      } else if (a.age > 28) leave("Скрежет медленно уползает под пол.");
+    } else if (a.kind === "mimic") {
+      // Подменыш замирает, пока на него смотрят, и меняет позицию в темноте.
+      if (same && !p.flashlightOn && a.age > 1) {
+        a.phase += dt;
+        if (a.phase > 1.8) {
+          a.x = clamp(a.x + Math.sign(p.x - a.x) * Math.min(dist, 95), 24, p.width - 24);
+          a.phase = 0;
+        }
+      }
+      if (same && dist < 34) { out.hit = 18; leave("Предмет раскрылся, словно пасть. Это было живое."); }
+      else if (a.age > 32) leave();
+    } else if (a.kind === "stalker") {
+      // Свет отталкивает его. В темноте он медленно сокращает дистанцию.
+      if (same) {
+        const beamFacing = p.flashlightOn && Math.sign(p.x - a.x) === (p.face || 1) && dist < 460;
+        if (beamFacing) a.x -= Math.sign(p.x - a.x) * 185 * dt;
+        else a.x += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * dt);
+        a.x = clamp(a.x, 24, p.width - 24);
+        if (dist < 42 && !beamFacing) { out.hit = 28; leave("Он оказался прямо перед тобой."); }
+        else if (dist < 600 && !beamFacing) out.drain = 1.25;
+      }
+      if (a.age > 38) leave("Силуэт растворился в темноте.");
     }
     return out;
   }
