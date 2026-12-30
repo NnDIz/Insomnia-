@@ -45,6 +45,7 @@
 
   function buildHouse(seed) {
     const rng = createRng(seed);
+    const occupiedByRoom = new Map();
     const layout = LAYOUTS[rng.int(0, LAYOUTS.length - 1)];
     const floors = [], rooms = [], stairs = [];
     layout.floors.forEach((kinds, level) => {
@@ -81,6 +82,7 @@
         }
         return null;
       };
+      occupiedByRoom.set(room.id,busy);
       const add=(type,label)=>{const x=place(30);if(x!==null)room.objects.push({type,label,x,used:false});};
       add("switch","Выключатель"); add("drawer","Ящик");if(room.kind==="pantry")add("pantry","Запасные лампочки");
       if(rng.next()>.5)add("note","Записка");
@@ -92,10 +94,21 @@
     for (const floor of floors) {
       const levelRooms=rooms.filter(room=>room.floor===floor.id);
       if (!levelRooms.some(room=>room.objects.some(object=>object.type==="note"))) {
-        const room=levelRooms[Math.floor(rng.next()*levelRooms.length)];
-        const candidates=[.12,.22,.78,.88].map(ratio=>room.x+room.w*ratio);
-        const noteX=candidates.find(x=>room.objects.every(o=>Math.abs(o.x-x)>46)&&room.furniture.every(f=>Math.abs(f.x-x)>f.w/2+20))||room.x+room.w*.12;
-        room.objects.push({type:"note",label:"Записка",x:noteX,used:false});
+        let placed=false;
+        for (const room of rng.shuffle(levelRooms)) {
+          const busy=occupiedByRoom.get(room.id)||[];
+          for (let x=room.x+30;x<=room.x+room.w-30;x+=12) {
+            const interval=[x-15,x+15];
+            if (busy.every(([a,b])=>interval[1]<=a||interval[0]>=b)) {
+              busy.push(interval);
+              room.objects.push({type:"note",label:"Записка",x,used:false});
+              placed=true;
+              break;
+            }
+          }
+          if (placed) break;
+        }
+        if (!placed) throw new Error("Не удалось разместить сюжетную записку на этаже "+floor.id);
       }
     }
     return {seed:seed>>>0,floors,rooms,stairs,width:WIDTH,layoutName:layout.name,layoutId:LAYOUTS.indexOf(layout)};
