@@ -8,7 +8,7 @@
 
 > **Как открыть прототип:** перейдите к [`index.html`](https://github.com/NnDIz/Insomnia-/blob/feature/side-view-house-prototype/index.html) в ветке `feature/side-view-house-prototype`. Для запуска скачайте все три файла (`index.html`, `style.css`, `game.js`) в одну папку и откройте `index.html` в браузере. Внешние библиотеки и сборка не нужны.
 >
-> **GitHub Pages:** сейчас опубликованная Pages-сборка запускается из `main`, где находится только документация. Чтобы Pages открывал игру, в Settings → Pages нужно выбрать ветку `feature/side-view-house-prototype` и папку `/(root)`. Само наличие `index.html` в Pull Request не публикует его до смены источника или слияния PR.
+> **GitHub Pages:** полная сборка Build 1.7 синхронизирована в ветках `main` и `feature/side-view-house-prototype`. Для публикации GitHub Pages должен использовать одну из этих веток и папку `/(root)`. Изменения в репозитории сами по себе не подтверждают завершение Pages deployment: статус публикации проверяется отдельно в Settings → Pages и Actions.
 
 ## Зафиксированные решения
 
