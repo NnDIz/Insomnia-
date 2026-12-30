@@ -42,6 +42,7 @@ function drawRoom(r){
  if(x+r.w<0||x>state.w||top>state.h||y<0)return;
  const wall=["#252936","#2b2830","#252d32","#30292a"][r.id%4];
  ctx.fillStyle=wall;ctx.fillRect(x,top,r.w,y-top);
+ Sprites.wall(ctx,x,top,r.w,y-top,r.id);
  // Pixel wall panels, seams and age marks.
  ctx.fillStyle="rgba(8,10,16,.24)";ctx.fillRect(x,top,r.w,5);
  // Layered, aged wallpaper with stains, nail marks and peeling seams.
