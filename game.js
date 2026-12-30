@@ -6,7 +6,7 @@ const state={doors:[],night:null,mode:"menu",w:0,h:0,dpr:1,cameraX:0,cameraY:0,f
 const player={x:70,y:0,w:25,h:58,vx:0,vy:0,ground:true,face:1,speed:210,stair:null};
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const buildHouse=House.buildHouse;
-function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));renderCanvas.width=Math.max(1,Math.ceil(r.width/2));renderCanvas.height=Math.max(1,Math.ceil(r.height/2));ctx.setTransform(renderCanvas.width/r.width,0,0,renderCanvas.height/r.height,0,0);ctx.imageSmoothingEnabled=false;displayCtx.imageSmoothingEnabled=false;}
+function resize(){const r=canvas.getBoundingClientRect();state.w=r.width;state.h=r.height;state.dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*state.dpr));canvas.height=Math.max(1,Math.round(r.height*state.dpr));renderCanvas.width=Math.max(1,Math.ceil(r.width*.78));renderCanvas.height=Math.max(1,Math.ceil(r.height*.78));ctx.setTransform(renderCanvas.width/r.width,0,0,renderCanvas.height/r.height,0,0);ctx.imageSmoothingEnabled=false;displayCtx.imageSmoothingEnabled=false;}
 function toast(t){ui.message.textContent=t;ui.message.classList.add("show");state.toast=performance.now()+2700;}
 function floorFor(y){let best=state.floors[0];for(const f of state.floors)if(Math.abs(f.y-y)<Math.abs(best.y-y))best=f;return best;}
 function roomAt(x=player.x+player.w/2,y=player.y+player.h){const f=floorFor(y);return state.rooms.find(r=>r.floor===f.id&&x>=r.x&&x<r.x+r.w)||state.rooms.find(r=>r.floor===f.id)||state.rooms[0];}
@@ -44,27 +44,48 @@ function drawRoom(r){
  ctx.fillStyle=wall;ctx.fillRect(x,top,r.w,y-top);
  // Pixel wall panels, seams and age marks.
  ctx.fillStyle="rgba(8,10,16,.24)";ctx.fillRect(x,top,r.w,5);
- for(let px=Math.floor(x/24)*24;px<x+r.w;px+=24){
-  ctx.fillStyle="rgba(174,165,150,.035)";ctx.fillRect(px,top+12,2,y-top-22);
-  if(((Math.floor(px/24)+r.id*3)%7)===0){ctx.fillStyle="rgba(5,7,12,.24)";ctx.fillRect(px+5,top+43,8,2);ctx.fillRect(px+8,top+45,2,7);}
+ // Layered, aged wallpaper with stains, nail marks and peeling seams.
+ for(let px=Math.floor(x/34)*34;px<x+r.w;px+=34){
+  const k=Math.abs(Math.floor(px/34)*17+r.id*31);
+  ctx.fillStyle="rgba(174,165,150,.035)";ctx.fillRect(px,top+12,1,y-top-22);
+  if(k%5===0){ctx.fillStyle="rgba(5,7,12,.16)";ctx.fillRect(px+4,top+38,12,2);ctx.fillRect(px+7,top+40,2,8);ctx.fillRect(px+9,top+48,5,1);}
+  if(k%7===0){ctx.fillStyle="rgba(112,91,78,.10)";ctx.fillRect(px+11,top+66,7,13);ctx.fillRect(px+8,top+73,3,7);}
+  if(k%9===0){ctx.fillStyle="rgba(190,177,151,.10)";ctx.fillRect(px+2,top+24,2,2);ctx.fillRect(px+5,top+28,1,1);}
  }
- ctx.fillStyle="#171923";ctx.fillRect(x,top+10,r.w,4);
- ctx.fillStyle="#39343a";ctx.fillRect(x,top+14,r.w,3);
+ ctx.fillStyle="rgba(9,10,15,.34)";ctx.fillRect(x,top+10,r.w,5);
+ ctx.fillStyle="#39343a";ctx.fillRect(x,top+15,r.w,2);
+ ctx.fillStyle="rgba(150,128,105,.12)";ctx.fillRect(x,top+17,r.w,1);
  // Window with a cold night outside, chunky frame and reflected moonlight.
  if(r.window){
   const wx=Math.round(x+r.w*.68),wy=Math.round(top+35);
-  ctx.fillStyle="#101a2b";ctx.fillRect(wx,wy,72,86);
-  ctx.fillStyle="#1d2b42";ctx.fillRect(wx+5,wy+5,62,76);
-  ctx.fillStyle="#33435c";ctx.fillRect(wx+8,wy+8,4,4);ctx.fillRect(wx+52,wy+15,3,3);
+  // Window glass, distant rooftops, condensation and heavy old curtains.
+  ctx.fillStyle="#080e19";ctx.fillRect(wx,wy,72,86);
+  ctx.fillStyle="#17283c";ctx.fillRect(wx+5,wy+5,62,76);
+  ctx.fillStyle="#24364a";ctx.fillRect(wx+8,wy+48,56,29);
+  ctx.fillStyle="#101a29";ctx.fillRect(wx+11,wy+53,12,24);ctx.fillRect(wx+28,wy+43,16,34);ctx.fillRect(wx+49,wy+57,12,20);
+  ctx.fillStyle="#c1c8d0";ctx.fillRect(wx+49,wy+14,2,2);ctx.fillRect(wx+16,wy+27,1,1);
   ctx.fillStyle="#68758a";ctx.fillRect(wx-4,wy-4,80,5);ctx.fillRect(wx-4,wy+82,80,5);
   ctx.fillRect(wx-4,wy,5,82);ctx.fillRect(wx+71,wy,5,82);
   ctx.fillStyle="#596477";ctx.fillRect(wx+34,wy+3,4,78);ctx.fillRect(wx+4,wy+40,68,4);
   ctx.fillStyle="rgba(174,195,225,.16)";ctx.fillRect(wx+8,wy+8,3,27);
+  ctx.fillStyle="#332b35";ctx.fillRect(wx-7,wy-2,13,91);ctx.fillRect(wx+66,wy-2,13,91);
+  ctx.fillStyle="#55414a";ctx.fillRect(wx-5,wy+5,7,72);ctx.fillRect(wx+68,wy+5,7,72);
+  ctx.fillStyle="#211d27";ctx.fillRect(wx-7,wy+80,86,5);
+  ctx.fillStyle="#92775d";ctx.fillRect(wx-5,wy-7,76,3);
  }
- // Pixel skirting and floorboard seams.
- ctx.fillStyle="#181a22";ctx.fillRect(x,y-8,r.w,8);
- ctx.fillStyle="#655247";ctx.fillRect(x,y-5,r.w,3);
- for(let px=Math.floor(x/64)*64;px<x+r.w;px+=64){ctx.fillStyle="rgba(15,12,12,.32)";ctx.fillRect(px,y-4,2,4);}
+ // Individual worn floorboards with gaps, knots and scuffed highlights.
+ ctx.fillStyle="#181a22";ctx.fillRect(x,y-9,r.w,9);
+ ctx.fillStyle="#49372f";ctx.fillRect(x,y-7,r.w,7);
+ ctx.fillStyle="#8b6a4d";ctx.fillRect(x,y-7,r.w,1);
+ for(let px=Math.floor(x/52)*52;px<x+r.w;px+=52){
+  const plank=(Math.floor(px/52)+r.id*3)%4;
+  ctx.fillStyle=["#5b4438","#634a3b","#513d34","#70523f"][plank];ctx.fillRect(px,y-5,50,5);
+  ctx.fillStyle="rgba(13,10,10,.48)";ctx.fillRect(px+50,y-6,2,7);
+  ctx.fillStyle="rgba(205,166,119,.14)";ctx.fillRect(px+4,y-5,Math.max(4,18+plank*4),1);
+  if(plank===2){ctx.fillStyle="rgba(20,12,10,.45)";ctx.fillRect(px+23,y-4,5,1);ctx.fillRect(px+25,y-3,2,1);}
+ }
+ ctx.fillStyle="#171820";ctx.fillRect(x,y-10,r.w,2);
+ ctx.fillStyle="#9a7656";ctx.fillRect(x,y-2,r.w,1);
  for(const i of r.furniture)furniture(i,i.x-state.cameraX,y);
  // Objects are drawn as little pixel props, not generic flat rectangles.
  for(const o of r.objects){
@@ -158,7 +179,22 @@ function drawDoors(){for(const d of state.doors){
 }}
 function drawAnomalies(){if(!state.night)return;const t=state.time;for(const a of state.night.active){const r=state.rooms[a.room],x=r.x+r.w*.4-state.cameraX,y=sy(r.y);if(a.type==="flicker"){if(Math.sin(t*23)+Math.sin(t*7)>.6){ctx.fillStyle="rgba(255,220,160,.13)";ctx.fillRect(r.x-state.cameraX,sy(r.ceiling),r.w,170);}}else if(a.type==="rattle"){const o=r.objects.find(o=>o.type==="drawer");ctx.fillStyle="#8a5a45";ctx.fillRect(o.x-state.cameraX-10+Math.sin(t*40)*3,y-38,20,8);}else{ctx.fillStyle="#020204";ctx.beginPath();ctx.ellipse(x,y-45,13,45,0,0,7);ctx.arc(x,y-98,11,0,7);ctx.fill();ctx.fillStyle="#cfd6e6";ctx.fillRect(x-5,y-100,2,2);ctx.fillRect(x+4,y-100,2,2);}}}
 function drawLampGlows(){ctx.save();ctx.globalCompositeOperation="screen";for(const room of state.rooms){if(!room.light||room.lampBroken)continue;const x=room.x-state.cameraX+room.w*.5,y=sy(room.ceiling)+80;const radius=Math.min(250,room.w*.55);const glow=ctx.createRadialGradient(x,y,5,x,y,radius);glow.addColorStop(0,"rgba(255,205,125,.30)");glow.addColorStop(.55,"rgba(255,180,95,.12)");glow.addColorStop(1,"rgba(255,160,80,0)");ctx.fillStyle=glow;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);}ctx.restore();}
-function draw(){background();ctx.save();ctx.translate(state.w*.5,state.h*.5);ctx.scale(1.28,1.28);ctx.translate(-state.w*.5,-state.h*.5);for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawAnomalies();drawMonster();if(state.lampThreat){const rr=state.rooms[state.lampThreat.room];Sprites.watcher(ctx,rr.x+rr.w*.5-state.cameraX,sy(rr.y));}drawLight();drawLampGlows();}ctx.restore();}
+function drawAtmosphere(){
+ ctx.save();ctx.globalCompositeOperation="screen";
+ for(let i=0;i<42;i++){
+  const px=(i*173+Math.sin(state.time*.22+i)*19)%state.w;
+  const py=(i*83+state.time*(5+i%4))%state.h;
+  const alpha=.035+((i*7)%5)*.012;
+  ctx.fillStyle="rgba(207,197,173,"+alpha+")";ctx.fillRect(px,py,1+(i%3===0?1:0),1);
+ }
+ ctx.restore();
+ const v=ctx.createRadialGradient(state.w*.5,state.h*.48,state.h*.18,state.w*.5,state.h*.48,Math.max(state.w,state.h)*.76);
+ v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(.72,"rgba(0,0,0,.12)");v.addColorStop(1,"rgba(0,0,0,.62)");
+ ctx.fillStyle=v;ctx.fillRect(0,0,state.w,state.h);
+ ctx.fillStyle="rgba(150,165,190,.025)";
+ for(let y=0;y<state.h;y+=4)ctx.fillRect(0,y,state.w,1);
+}
+function draw(){background();ctx.save();ctx.translate(state.w*.5,state.h*.5);ctx.scale(1.28,1.28);ctx.translate(-state.w*.5,-state.h*.5);for(const r of state.rooms)drawRoom(r);drawArchitecture();drawDoors();ctx.globalAlpha=state.hidden?.25:1;drawPlayer();ctx.globalAlpha=1;if(state.mode!=="menu"){drawAnomalies();drawMonster();if(state.lampThreat){const rr=state.rooms[state.lampThreat.room];Sprites.watcher(ctx,rr.x+rr.w*.5-state.cameraX,sy(rr.y));}drawLight();drawLampGlows();}ctx.restore();drawAtmosphere();}
 function frame(now){const dt=Math.min((now-state.last)/1000||0,.033);state.last=now;update(dt);draw();displayCtx.setTransform(1,0,0,1,0,0);displayCtx.imageSmoothingEnabled=false;displayCtx.clearRect(0,0,canvas.width,canvas.height);displayCtx.drawImage(renderCanvas,0,0,canvas.width,canvas.height);if(ui.message.classList.contains("show")&&now>state.toast)ui.message.classList.remove("show");requestAnimationFrame(frame);}
 window.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.code))e.preventDefault();if(e.code==="Escape"&&!e.repeat){pause();return;}if(e.code==="KeyE"&&!e.repeat){interact();return;}keys.add(e.code);});
 window.addEventListener("keyup",e=>keys.delete(e.code));window.addEventListener("keydown",e=>{if(e.code==="KeyF"&&!e.repeat&&state.mode==="playing"){state.flashlightOn=!state.flashlightOn;toast(state.flashlightOn?"Фонарик включён.":"Фонарик выключен. В темноте тебя труднее заметить.");}});window.addEventListener("blur",()=>{keys.clear();if(state.mode==="playing")pause();});
