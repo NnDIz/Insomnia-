@@ -31,6 +31,9 @@
     crawler: pan => tone(1400, .15, .04, "square", pan, 300),
     mimic: pan => tone(330, .6, .05, "triangle", pan, 660),
     stalker: pan => { tone(42, 2.2, .11, "sine", pan, 28); tone(760, .9, .012, "sawtooth", pan, 190); },
+    distantSteps: pan => { tone(76, .11, .018, "triangle", pan, 43); tone(54, .09, .012, "sine", pan, 36); },
+    falseDoor: pan => { tone(210, .85, .022, "sawtooth", pan, 65); tone(480, .3, .008, "sine", pan, 180); },
+    breath: pan => { tone(165, .95, .018, "triangle", pan, 92); tone(710, .7, .006, "sine", pan, 390); },
     hit: () => { tone(400, .9, .2, "sawtooth", 0, 40); tone(65, .5, .15, "square", 0, 30); }
   };
   root.Sound = { start, play: (name, pan = 0) => sounds[name](pan), pause: () => ac && ac.suspend() };
