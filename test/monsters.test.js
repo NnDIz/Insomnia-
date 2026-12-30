@@ -20,7 +20,7 @@ test("фонарь отталкивает преследователя толь�
   M.update(lit, .5, player({ flashlightOn: true, face: 1 }));
   assert.ok(lit.active.x > 600);
   const dark = spawn("stalker", 600);
-  M.update(dark, .5, player({ flashlightOn: false, face: 1 }));
+  M.update(dark, .5, player({ flashlightOn: false, face: -1 }));
   assert.ok(dark.active.x < 600);
 });
 test("ползущий слышит шаги в темноте, но не находит спрятавшегося игрока", () => {
@@ -102,4 +102,19 @@ test("ползущий подаёт отдельный сигнал, когда 
  assert.ok(out.events.some(e=>e.includes("не стих")));
  const again=M.update(m,.2,player({moving:false,habits:{running:1}}));
  assert.strictEqual(again.events.length,0);
+});
+
+test("сталкер замирает под взглядом и ускоряется, когда игрок отворачивается",()=>{
+ const m=spawn("stalker",700);
+ M.update(m,.5,player({flashlightOn:false,face:1}));
+ assert.strictEqual(m.active.x,700);
+ const turned=M.update(m,.5,player({flashlightOn:false,face:-1}));
+ assert.ok(m.active.x<700);
+ assert.ok(turned.events.some(e=>e.includes("За спиной")));
+});
+test("фонарь отталкивает сталкера сильнее, чем один только взгляд",()=>{
+ const watched=spawn("stalker",700),lit=spawn("stalker",700);
+ M.update(watched,.5,player({flashlightOn:false,face:1}));
+ M.update(lit,.5,player({flashlightOn:true,face:1}));
+ assert.ok(lit.active.x>watched.active.x);
 });
