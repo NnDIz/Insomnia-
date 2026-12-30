@@ -24,6 +24,7 @@ jobs:
           node --check src/monsters.js
           node --check src/psychology.js
           node --check src/lore.js
+          node --check src/anomalies.js
           node --check src/audio.js
           node --check src/sprites.js
           node --check src/stairs.js
