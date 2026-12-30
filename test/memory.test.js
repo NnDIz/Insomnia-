@@ -8,3 +8,13 @@ test("аномалия появляется только после возвра
 test("одинаковый seed воспроизводит аномалию",()=>{const run=()=>{const m=create(99);M.recordHide(m,7);M.recordHide(m,7);M.enterRoom(m,2);return M.enterRoom(m,7);};assert.deepStrictEqual(run(),run());});
 test("эффект затухает и не изменяет объекты комнат",()=>{const m=create(5),rooms=[{id:0,x:0,furniture:[{x:10,w:20}]}],before=JSON.stringify(rooms);M.recordHide(m,0);M.recordHide(m,0);M.enterRoom(m,0);M.enterRoom(m,1);const a=M.enterRoom(m,0);assert.ok(a);for(let i=0;i<30;i++)M.update(m,.25,false);assert.strictEqual(m.active,null);assert.strictEqual(JSON.stringify(rooms),before);});
 test("укрытие не создаёт повторный эффект и cooldown ограничивает события",()=>{const m=create(8);M.recordHide(m,0);M.recordHide(m,0);M.enterRoom(m,0);M.enterRoom(m,1);assert.ok(M.enterRoom(m,0));M.update(m,8,true);M.enterRoom(m,1);assert.strictEqual(M.enterRoom(m,0),null);});
+
+test("профиль памяти находит самое частое укрытие и посещаемую комнату",()=>{
+ const m=create(22),rooms=[{id:1,floor:0,x:0,w:300},{id:2,floor:0,x:300,w:300}];
+ for(let i=0;i<3;i++)M.recordHide(m,2);
+ for(let i=0;i<5;i++){M.enterRoom(m,1);M.enterRoom(m,2);}
+ const p=M.getBehaviorProfile(m,rooms);
+ assert.strictEqual(p.hideRoom.id,2);
+ assert.strictEqual(p.visitedRoom.id,2);
+ assert.strictEqual(p.hideRoom.hides,3);
+});
