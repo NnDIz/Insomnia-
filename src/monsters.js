@@ -77,6 +77,8 @@
       if (same && p.moving) { a.soundTargetX = p.x; a.soundT = running > .3 ? 2.8 + running * 1.7 : 0; }
       else a.soundT = Math.max(0, (a.soundT || 0) - dt);
       const hearsEcho = same && !p.moving && a.soundT > 0 && running > .3;
+      if (hearsEcho && !a.echoing) out.events.push("Скрежет не стих, когда ты остановился.");
+      a.echoing = hearsEcho;
       if (same && (p.moving || hearsEcho)) {
         const target = p.moving ? p.x : a.soundTargetX;
         const remaining = Math.abs(target - a.x);
