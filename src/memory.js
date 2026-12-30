@@ -22,6 +22,16 @@
   return memory.active;
  }
  function getRoomState(memory,roomId){const r=memory.rooms[String(roomId)];return r?{visits:r.visits,hides:r.hides,haunted:r.haunted}:{visits:0,hides:0,haunted:0};}
- const api={createHouseMemory,enterRoom,recordHide,update,getRoomState};
+
+ function getBehaviorProfile(memory,rooms){
+  let hide=null,visited=null;
+  for(const room of rooms||[]){
+   const record=memory.rooms[String(room.id)];if(!record)continue;
+   if(record.hides>=2&&(!hide||record.hides>hide.hides||(record.hides===hide.hides&&record.visits>hide.visits)))hide={id:room.id,floor:room.floor,x:room.x,w:room.w,hides:record.hides,visits:record.visits};
+   if(record.visits>=2&&(!visited||record.visits>visited.visits))visited={id:room.id,floor:room.floor,x:room.x,w:room.w,visits:record.visits,hides:record.hides};
+  }
+  return{hideRoom:hide,visitedRoom:visited};
+ }
+ const api={createHouseMemory,enterRoom,recordHide,update,getRoomState,getBehaviorProfile};
  if(typeof module!=="undefined")module.exports=api;else root.HouseMemory=api;
 })(this);
