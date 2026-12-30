@@ -76,7 +76,7 @@
     } else if (a.kind === "stalker") {
       // Свет отталкивает его. В темноте он медленно сокращает дистанцию.
       if (same) {
-        const beamFacing = p.flashlightOn && Math.sign(p.x - a.x) === (p.face || 1) && dist < 460;
+        const beamFacing = p.flashlightOn && Math.sign(a.x - p.x) === (p.face || 1) && dist < 460;
         if (beamFacing) a.x -= Math.sign(p.x - a.x) * 185 * dt;
         else a.x += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * dt);
         a.x = clamp(a.x, 24, p.width - 24);
