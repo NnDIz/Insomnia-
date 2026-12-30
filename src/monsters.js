@@ -71,7 +71,12 @@
       out.events.push(SIGNS[kind]);
       return out;
     }
-    a.age += dt;
+    a.age = Number.isFinite(a.age) ? a.age + dt : dt;
+    a.phase = Number.isFinite(a.phase) ? a.phase : 0;
+    a.soundT = Number.isFinite(a.soundT) ? a.soundT : 0;
+    a.soundTargetX = Number.isFinite(a.soundTargetX) ? a.soundTargetX : a.x;
+    a.echoing = !!a.echoing;
+    a.doorBlocked = !!a.doorBlocked;
     const same = a.floor === p.floor;
     const dist = Math.abs(a.x - p.x);
     const protectedByFurniture = !!p.hidden;
