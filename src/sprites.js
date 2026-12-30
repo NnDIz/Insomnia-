@@ -98,6 +98,44 @@ const MIMIC=[
 "...D......D.....",
 "...D......D....."
 ];
+const STALKER=[
+"........kkkk........",
+"......kkkkkkkk......",
+".....kkkkkkkkkk.....",
+"....kkkekkkkekk.....",
+"...kkkkkkkkkkkkk....",
+"...kkkkkkkkkkkkk....",
+"....kkkkkkkkkkk.....",
+".....kkkkkkkkk......",
+".....kkkkkkkkk......",
+"....kkkkkkkkkkk.....",
+"...kkkkkkkkkkkkk....",
+"..kkk..kkkkk..kkk...",
+".kk....kkkkk....kk...",
+"kk.....kkkkk.....kk..",
+".......kkkkk.........",
+"......kk...kk........",
+".....kk.....kk.......",
+"....kk.......kk......",
+"...kk.........kk.....",
+"..kk...........kk....",
+".kk.............kk...",
+"kk...............kk.."
+];
+const CRAWLER_STEP=[
+".......................",
+"......kkkkkk...........",
+"...kkkkkkkkkkkk........",
+"..kkkkgkkkkkkkkkkk.....",
+".kkkkkkkkkkkkkkkkkkk...",
+"kkkkkkkkkkkkkkkkkkkkk..",
+"kk..kk...kk...kk..wwk..",
+"k...k.....k...k........",
+"k..kk.....kk..kk.......",
+"kk..kk....kk..kk.......",
+".kk..kk..kk....kk......",
+"..kk..kkkk......kk....."
+];
 const FURNITURE={
 bed:[50,20,"D0,0,3,20 D47,8,3,12 M3,11,44,4 w3,8,44,3 e5,5,11,3 F17,7,30,4 G17,11,30,2"],
 sofa:[44,20,"G3,0,38,9 F4,1,17,7 F23,1,17,7 G0,5,5,11 G39,5,5,11 F5,9,34,4 G5,13,34,3 D2,16,3,4 D39,16,3,4"],
@@ -115,7 +153,8 @@ function put(ctx,img,x,y,flip){ctx.save();ctx.imageSmoothingEnabled=false;ctx.tr
 const api={
  hero(ctx,x,y,face,step){put(ctx,fromRows("hero-"+step,step?HERO_RUN:HERO),x,y,face<0);},
  watcher(ctx,x,y){put(ctx,fromRows("watcher",WATCHER),x,y);},
- crawler(ctx,x,y,face,step){put(ctx,fromRows("crawler",CRAWLER),x,y,face<0);},
+ crawler(ctx,x,y,face,step){put(ctx,fromRows("crawler-"+(step%2),step%2?CRAWLER_STEP:CRAWLER),x,y,face<0);},
+ stalker(ctx,x,y,phase=0){const img=fromRows("stalker",STALKER);put(ctx,img,x+Math.sin(phase*1.7)*2,y);},
  mimic(ctx,x,y){put(ctx,fromRows("mimic",MIMIC),x,y);},
  furniture(ctx,kind,x,y){
   const [w,h,rects]=FURNITURE[kind]||FURNITURE.chair;
