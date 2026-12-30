@@ -12,6 +12,18 @@
     return { rng, active: null, wait: minutes === 5 ? 28 : minutes === 10 ? 42 : 58, lastKind: null };
   }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function chooseKind(rng, lastKind, habits = {}) {
+    const run = clamp(habits.running || 0, 0, 1);
+    const hide = clamp(habits.hiding || 0, 0, 1);
+    const light = clamp(habits.flashlight || 0, 0, 1);
+    const weights = { watcher: 1 + hide * 2.6, crawler: 1 + run * 2.6,
+      mimic: 1 + light * 2.6, stalker: 1 };
+    const choices = KINDS.filter(kind => kind !== lastKind);
+    const total = choices.reduce((sum, kind) => sum + weights[kind], 0);
+    let roll = rng.next() * total;
+    for (const kind of choices) { roll -= weights[kind]; if (roll < 0) return kind; }
+    return choices[choices.length - 1];
+  }
   function update(m, dt, p) {
     const out = { drain: 0, hit: 0, events: [] };
     const leave = text => {
@@ -24,13 +36,14 @@
     if (!a) {
       m.wait -= dt;
       if (m.wait > 0) return out;
-      const choices = KINDS.filter(k => k !== m.lastKind);
-      const kind = choices[m.rng.int(0, choices.length - 1)];
+      const habits = p.habits || {};
+      const kind = chooseKind(m.rng, m.lastKind, habits);
       const room = p.room || { x: 0, w: p.width };
       let x = p.x < p.width / 2 ? Math.min(p.width - 80, p.x + 420) : Math.max(80, p.x - 420);
       if (kind === "mimic") x = p.x < room.x + room.w / 2 ? room.x + room.w - 42 : room.x + 42;
       if (kind === "stalker") x = p.x < p.width / 2 ? p.width - 90 : 90;
-      m.active = { kind, x: clamp(x, 24, p.width - 24), floor: p.floor, age: 0, phase: 0, originX: x };
+      m.active = { kind, x: clamp(x, 24, p.width - 24), floor: p.floor, age: 0, phase: 0, originX: x,
+        adaptation: { running: clamp(habits.running || 0, 0, 1), hiding: clamp(habits.hiding || 0, 0, 1), flashlight: clamp(habits.flashlight || 0, 0, 1) } };
       out.events.push(SIGNS[kind]);
       return out;
     }
@@ -51,7 +64,7 @@
     } else if (a.kind === "crawler") {
       // Слышит шаги даже в темноте. Закрытая дверь действительно блокирует его.
       if (same && p.moving) {
-        const speed = 105 + 105 * clamp(p.tension || 0, 0, 1);
+        const speed = (105 + 105 * clamp(p.tension || 0, 0, 1)) * (1 + clamp((p.habits || {}).running || 0, 0, 1) * .28);
         const nx = a.x + Math.sign(p.x - a.x) * Math.min(dist, speed * dt);
         const blocked = (p.doors || []).some(d =>
           !d.open && d.floor === a.floor && (d.x - a.x) * (d.x - nx) <= 0
@@ -66,7 +79,8 @@
       // Подменыш замирает, пока на него смотрят, и меняет позицию в темноте.
       if (same && !p.flashlightOn && a.age > 1) {
         a.phase += dt;
-        if (a.phase > 1.8) {
+        const hesitation = 1.8 - clamp((p.habits || {}).flashlight || 0, 0, 1) * .55;
+        if (a.phase > hesitation) {
           a.x = clamp(a.x + Math.sign(p.x - a.x) * Math.min(dist, 95), 24, p.width - 24);
           a.phase = 0;
         }
@@ -87,6 +101,6 @@
     }
     return out;
   }
-  const api = { createMonsters, update, KINDS };
+  const api = { createMonsters, update, KINDS, chooseKind };
   if (typeof module !== "undefined") module.exports = api; else root.Monsters = api;
 })(this);
