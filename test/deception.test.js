@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert");
+const {createRng}=require("../src/generator.js");
+const D=require("../src/deception.js");
+const create=seed=>D.createDeception(createRng(seed));
+test("при высоком рассудке ложные сигналы не появляются",()=>{const d=create(1);for(let i=0;i<200;i++)assert.strictEqual(D.update(d,.25,90,false,false).event,null);});
+test("при низком рассудке возникают только звуковые ложные сигналы",()=>{const d=create(3);let result=null;for(let i=0;i<400&&!result;i++){const v=D.update(d,.25,12,false,false);if(v.event)result=v;}assert.ok(result);assert.ok(["steps","door","breath"].includes(result.event));assert.ok(result.active.remaining>0);assert.strictEqual(result.active.damage,0);});
+test("укрытие подавляет ложные сигналы",()=>{const d=create(4);for(let i=0;i<200;i++)assert.strictEqual(D.update(d,.25,5,true,false).event,null);});
+test("настоящий монстр подавляет новые ложные сигналы",()=>{const d=create(5);for(let i=0;i<200;i++)assert.strictEqual(D.update(d,.25,5,false,true).event,null);});
+test("события затухают и соблюдают cooldown",()=>{const d=create(6);let v=null;for(let i=0;i<400&&!v;i++)v=D.update(d,.25,0,false,false);assert.ok(v&&v.active);for(let i=0;i<20;i++)D.update(d,.25,false,false,false);assert.strictEqual(d.active,null);const before=d.cooldown;D.update(d,.1,0,false,false);assert.ok(d.cooldown<before);});
+test("одинаковый seed даёт одинаковую последовательность",()=>{const run=()=>{const d=create(88),out=[];for(let i=0;i<500;i++){const v=D.update(d,.25,10,false,false);if(v.event)out.push([v.event,v.active.side]);}return out;};assert.deepStrictEqual(run(),run());});
+test("сигнал всегда имеет сторону и ограниченную громкость",()=>{const d=create(9);let v=null;for(let i=0;i<400&&!v;i++)v=D.update(d,.25,0,false,false);assert.ok(v);assert.ok([-1,1].includes(v.active.side));assert.ok(v.active.intensity<=.28);});
