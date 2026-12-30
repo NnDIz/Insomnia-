@@ -40,9 +40,16 @@
       const kind = chooseKind(m.rng, m.lastKind, habits);
       const room = p.room || { x: 0, w: p.width };
       let x = p.x < p.width / 2 ? Math.min(p.width - 80, p.x + 420) : Math.max(80, p.x - 420);
+      let targetRoomId = null;
+      const hideRoom = p.memoryProfile && p.memoryProfile.hideRoom;
+      if (kind === "watcher" && hideRoom && hideRoom.floor === p.floor) {
+        const candidate = hideRoom.x + (p.x < hideRoom.x + hideRoom.w / 2 ? hideRoom.w - 52 : 52);
+        if (Math.abs(candidate - p.x) > 180) { x = candidate; targetRoomId = hideRoom.id; }
+      }
       if (kind === "mimic") x = p.x < room.x + room.w / 2 ? room.x + room.w - 42 : room.x + 42;
       if (kind === "stalker") x = p.x < p.width / 2 ? p.width - 90 : 90;
       m.active = { kind, x: clamp(x, 24, p.width - 24), floor: p.floor, age: 0, phase: 0, originX: x,
+        targetRoomId, soundTargetX: p.x, soundT: 0,
         adaptation: { running: clamp(habits.running || 0, 0, 1), hiding: clamp(habits.hiding || 0, 0, 1), flashlight: clamp(habits.flashlight || 0, 0, 1) } };
       out.events.push(SIGNS[kind]);
       return out;
@@ -60,12 +67,23 @@
       // Он не атакует: долгое наблюдение постепенно ломает рассудок.
       if (same && dist < 155) leave("Ты моргнул — и силуэт исчез.");
       else if (a.age > 24) leave();
-      else if (same && dist < 680) out.drain = 1.05 + (1 - dist / 680) * .7;
+      else if (same && dist < 680) {
+        const remembered = a.targetRoomId !== null && p.room && p.room.id === a.targetRoomId;
+        out.drain = (1.05 + (1 - dist / 680) * .7) * (remembered ? 1.28 : 1);
+      }
     } else if (a.kind === "crawler") {
       // Слышит шаги даже в темноте. Закрытая дверь действительно блокирует его.
-      if (same && p.moving) {
-        const speed = (105 + 105 * clamp(p.tension || 0, 0, 1)) * (1 + clamp((p.habits || {}).running || 0, 0, 1) * .28);
-        const nx = a.x + Math.sign(p.x - a.x) * Math.min(dist, speed * dt);
+      const running = clamp((p.habits || {}).running || 0, 0, 1);
+      if (same && p.moving) { a.soundTargetX = p.x; a.soundT = running > .3 ? 2.8 + running * 1.7 : 0; }
+      else a.soundT = Math.max(0, (a.soundT || 0) - dt);
+      const hearsEcho = same && !p.moving && a.soundT > 0 && running > .3;
+      if (same && (p.moving || hearsEcho)) {
+        const target = p.moving ? p.x : a.soundTargetX;
+        const remaining = Math.abs(target - a.x);
+        const visited = p.memoryProfile && p.memoryProfile.visitedRoom;
+        const familiarRoute = visited && p.room && visited.id === p.room.id ? .12 : 0;
+        const speed = (105 + 105 * clamp(p.tension || 0, 0, 1)) * (1 + running * .28 + familiarRoute);
+        const nx = a.x + Math.sign(target - a.x) * Math.min(remaining, speed * dt);
         const blocked = (p.doors || []).some(d =>
           !d.open && d.floor === a.floor && (d.x - a.x) * (d.x - nx) <= 0
         );
@@ -77,7 +95,8 @@
       } else if (a.age > 28) leave("Скрежет медленно уползает под пол.");
     } else if (a.kind === "mimic") {
       // Подменыш замирает, пока на него смотрят, и меняет позицию в темноте.
-      if (same && !p.flashlightOn && a.age > 1) {
+      const beamCovers = !!p.flashlightOn && Math.sign(a.x - p.x) === (p.face || 1) && dist < 390;
+      if (same && !beamCovers && a.age > 1) {
         a.phase += dt;
         const hesitation = 1.8 - clamp((p.habits || {}).flashlight || 0, 0, 1) * .55;
         if (a.phase > hesitation) {
