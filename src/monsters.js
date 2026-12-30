@@ -111,9 +111,16 @@
     } else if (a.kind === "stalker") {
       // Свет отталкивает его. В темноте он медленно сокращает дистанцию.
       if (same) {
-        const beamFacing = p.flashlightOn && Math.sign(a.x - p.x) === (p.face || 1) && dist < 460;
+        const inSight = Math.sign(a.x - p.x) === (p.face || 1) && dist < 520;
+        const beamFacing = p.flashlightOn && inSight && dist < 460;
         if (beamFacing) a.x -= Math.sign(p.x - a.x) * 185 * dt;
-        else a.x += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * dt);
+        else if (!inSight) {
+          const multiplier = a.wasSeen ? 1.55 : 1;
+          a.x += Math.sign(p.x - a.x) * Math.min(dist, (34 + 55 * clamp(p.tension || 0, 0, 1)) * multiplier * dt);
+        }
+        if (inSight && !a.wasSeen && !beamFacing) out.events.push("Он остановился, когда ты посмотрел в его сторону.");
+        if (!inSight && a.wasSeen) out.events.push("За спиной послышался тяжёлый шаг.");
+        a.wasSeen = inSight;
         a.x = clamp(a.x, 24, p.width - 24);
         if (dist < 42 && !beamFacing) { out.hit = 28; leave("Он оказался прямо перед тобой."); }
         else if (dist < 600 && !beamFacing) out.drain = 1.25;
